@@ -25,14 +25,13 @@
   --sheet: #f8f7f2;
   --track: #e7e4da;
 
-  /* Hero surfaces: deep moss gradient, warm haze, film grain */
-  --hero-from: #3e4a2c;
-  --hero-to: #56643a;
-  --hero-warm: rgba(184, 121, 74, 0.24);
-  --on-hero: #f7f6ee;
-  --on-hero-muted: rgba(247, 246, 238, 0.9);
-  --glass: rgba(24, 30, 14, 0.22);
-  --glass-line: rgba(255, 255, 255, 0.14);
+  /* Hero: a soft, motion-blurred "photo" (built in CSS, works offline) with film grain */
+  --on-photo: #fbfaf5;
+  --on-photo-muted: #f4f2ea;
+  --photo-scrim: rgba(18, 20, 14, 0.7);  /* behind the ring's text, for contrast */
+  --photo-dim: 1;                          /* dark mode dims the photo */
+  --glass: rgba(20, 22, 16, 0.5);
+  --glass-line: rgba(255, 255, 255, 0.16);
 
   /* Accent and status */
   --lime: #d8f07a;          /* rings, toggles, "optimal" on green */
@@ -45,8 +44,8 @@
 
   /* Older names, mapped onto the new palette. These are TEXT-safe on cream (AA);
      fills use the fill tokens above. */
-  --accent: #4b5a2a;        /* moss: links, primary buttons */
-  --accent-2: #c9d4a3;
+  --accent: #2a2925;        /* warm charcoal: links, primary and add buttons */
+  --accent-2: #d9d4c7;
   --on-accent: #f7f6ee;
   --green: #556314;         /* "met" text */
   --amber: #93560f;         /* "getting there" / warning text */
@@ -60,7 +59,7 @@
   --water-bottom: #4d7f8c;
   --water-back: #b9d7dc;
   --vessel-fill: #efede5;
-  --vessel-line: #6b7a45;
+  --vessel-line: #8a8578;
 
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 
@@ -82,28 +81,26 @@
 
 /* ---- Dark: deep olive night (not pure black) ---- */
 :root[data-theme="dark"] {
-  --bg: #13160f; --bg-2: #191d14; --card: #1c2017; --card-2: #262b1f; --line: #2e3426;
-  --text: #f1efe6; --muted: #aeac9e; --dim: #9c9a8c; --sheet: #181c13; --track: #2b3122;
-  --hero-from: #27311b; --hero-to: #46522e; --hero-warm: rgba(160, 100, 60, 0.28);
-  --glass: rgba(10, 14, 6, 0.24); --glass-line: rgba(255, 255, 255, 0.1);
-  --lime-fill: #d8f07a; --highlight: #2d3619; --on-highlight: #f1efe6;
-  --accent: #cfe08c; --accent-2: #3c4726; --on-accent: #1c1c1a;
+  --bg: #121210; --bg-2: #181815; --card: #1c1c19; --card-2: #272622; --line: #302f2a;
+  --text: #f1efe6; --muted: #aeac9e; --dim: #9c9a8c; --sheet: #181815; --track: #2e2d28;
+  --photo-dim: 0.62; --glass: rgba(10, 12, 8, 0.34); --glass-line: rgba(255, 255, 255, 0.1);
+  --lime-fill: #d8f07a; --highlight: #2d3320; --on-highlight: #f1efe6;
+  --accent: #ece7da; --accent-2: #3a3830; --on-accent: #1c1c1a;
   --green: #d8f07a; --amber: #f0b070; --red: #e69393; --blue: #92bfcc; --gold: #8a9670; --hero-glow: #1c2017;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 18px 40px -24px rgba(0, 0, 0, 0.8);
-  --water-top: #7fb0bd; --water-bottom: #33606c; --water-back: #4a7884; --vessel-fill: #222719; --vessel-line: #9aa77a;
+  --water-top: #7fb0bd; --water-bottom: #33606c; --water-back: #4a7884; --vessel-fill: #222719; --vessel-line: #a7a293;
   color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #13160f; --bg-2: #191d14; --card: #1c2017; --card-2: #262b1f; --line: #2e3426;
-    --text: #f1efe6; --muted: #aeac9e; --dim: #9c9a8c; --sheet: #181c13; --track: #2b3122;
-    --hero-from: #27311b; --hero-to: #46522e; --hero-warm: rgba(160, 100, 60, 0.28);
-    --glass: rgba(10, 14, 6, 0.24); --glass-line: rgba(255, 255, 255, 0.1);
-    --lime-fill: #d8f07a; --highlight: #2d3619; --on-highlight: #f1efe6;
-    --accent: #cfe08c; --accent-2: #3c4726; --on-accent: #1c1c1a;
+    --bg: #121210; --bg-2: #181815; --card: #1c1c19; --card-2: #272622; --line: #302f2a;
+    --text: #f1efe6; --muted: #aeac9e; --dim: #9c9a8c; --sheet: #181815; --track: #2e2d28;
+    --photo-dim: 0.62; --glass: rgba(10, 12, 8, 0.34); --glass-line: rgba(255, 255, 255, 0.1);
+    --lime-fill: #d8f07a; --highlight: #2d3320; --on-highlight: #f1efe6;
+    --accent: #ece7da; --accent-2: #3a3830; --on-accent: #1c1c1a;
     --green: #d8f07a; --amber: #f0b070; --red: #e69393; --blue: #92bfcc; --gold: #8a9670; --hero-glow: #1c2017;
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 18px 40px -24px rgba(0, 0, 0, 0.8);
-    --water-top: #7fb0bd; --water-bottom: #33606c; --water-back: #4a7884; --vessel-fill: #222719; --vessel-line: #9aa77a;
+    --water-top: #7fb0bd; --water-bottom: #33606c; --water-back: #4a7884; --vessel-fill: #222719; --vessel-line: #a7a293;
     color-scheme: dark;
   }
 }
@@ -173,67 +170,44 @@ button { cursor: pointer; }
 .iconbtn.gear { text-decoration: none; color: var(--muted); background: transparent; }
 .iconbtn.gear svg { width: 22px; height: 22px; }
 
-/* Olive surfaces: moss gradient, a warm haze, film grain */
-.score-card, .olive {
-  position: relative; isolation: isolate; overflow: hidden;
-  border-radius: var(--radius-lg); color: var(--on-hero);
+/* Calorie ring on a soft, motion-blurred "photo": misty greens over a pale sky
+   and warm amber, like a long-exposure shot through trees. Pure CSS, no images. */
+.photo { position: relative; isolation: isolate; overflow: hidden; border-radius: var(--radius-lg); color: var(--on-photo); box-shadow: 0 30px 60px -34px rgba(50, 40, 20, 0.6); }
+.photo-bg { position: absolute; inset: -60px; z-index: -3; filter: blur(16px) saturate(1.08) brightness(var(--photo-dim)); animation: photo-drift 38s ease-in-out infinite alternate;
   background:
-    radial-gradient(120% 70% at 88% 100%, var(--hero-warm), transparent 60%),
-    radial-gradient(90% 60% at 10% 0%, rgba(216, 240, 122, 0.16), transparent 65%),
-    linear-gradient(160deg, var(--hero-from), var(--hero-to));
-  box-shadow: 0 24px 50px -30px rgba(40, 50, 20, 0.75);
-}
-.grain::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--grain); background-size: 160px 160px; opacity: 0.22; mix-blend-mode: overlay; }
-.score-card { display: block; text-decoration: none; padding: 22px 18px 16px; }
-.score-card .eyebrow, .olive .eyebrow { color: var(--on-hero-muted); }
-.score-ring { position: relative; width: min(240px, 70%); aspect-ratio: 1; margin: 4px auto 18px; }
-.score-ring svg { width: 100%; height: 100%; overflow: visible; }
-.ring-halo { fill: none; stroke: var(--on-hero); stroke-width: 1; stroke-dasharray: 0.12 0.9; stroke-linecap: round; opacity: 0.35; }
-.ring-track { fill: none; stroke: rgba(255, 255, 255, 0.12); stroke-width: 7; }
-.ring-bar { fill: none; stroke: var(--lime); stroke-width: 7; stroke-linecap: round; filter: drop-shadow(0 0 6px rgba(216, 240, 122, 0.75)) drop-shadow(0 0 16px rgba(216, 240, 122, 0.35)); transition: stroke-dashoffset 1.4s var(--ease), opacity 0.4s; }
-.ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
-.score-big { font-size: clamp(64px, 20vw, 84px); font-weight: 300; letter-spacing: -0.05em; line-height: 0.95; margin: 8px 0 4px; }
-.score-sub { font-size: 14px; color: var(--on-hero-muted); }
-.glass-row { display: flex; align-items: center; gap: 12px; padding: 12px 10px 12px 16px; border-radius: 20px; background: var(--glass); border: 1px solid var(--glass-line); -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%); }
-.glass-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 15px; }
-.glass-text .eyebrow { font-size: 10px; }
-.round-arrow { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--on-hero); color: var(--hero-from); }
-.round-arrow svg { width: 18px; height: 18px; }
+    radial-gradient(32% 22% at 20% 14%, #34502a, transparent 72%),
+    radial-gradient(30% 18% at 64% 18%, #4f7334, transparent 72%),
+    radial-gradient(26% 12% at 42% 30%, #a9c07a, transparent 72%),
+    radial-gradient(40% 16% at 82% 34%, #dfe6ea, transparent 72%),
+    radial-gradient(55% 24% at 45% 56%, #d6dadc, transparent 72%),
+    radial-gradient(34% 26% at 90% 78%, #cf8d50, transparent 72%),
+    radial-gradient(40% 24% at 70% 98%, #8a6a35, transparent 72%),
+    radial-gradient(45% 26% at 10% 92%, #6b5a2c, transparent 72%),
+    linear-gradient(178deg, #5f7d45 0%, #93a77a 24%, #bcc6c6 46%, #c9cbc6 58%, #b79a6f 78%, #6e5a30 100%); }
+/* Motion streaks across the top half, softened by the blur above */
+.photo-bg i { position: absolute; inset: 0 0 40% 0; background: repeating-linear-gradient(-22deg, rgba(255, 255, 255, 0.22) 0 8px, transparent 8px 26px, rgba(30, 55, 20, 0.28) 26px 34px, transparent 34px 60px); mix-blend-mode: soft-light; -webkit-mask-image: linear-gradient(180deg, #000 30%, transparent); mask-image: linear-gradient(180deg, #000 30%, transparent); }
+@keyframes photo-drift { from { transform: translate3d(-2%, -1%, 0) scale(1.04); } to { transform: translate3d(2%, 1.5%, 0) scale(1.1); } }
+/* A soft vignette behind the text, and film grain over everything */
+.photo::before { content: ""; position: absolute; inset: 0; z-index: -2; pointer-events: none; background: radial-gradient(64% 48% at 50% 42%, var(--photo-scrim) 0%, var(--photo-scrim) 46%, transparent 84%), linear-gradient(180deg, rgba(18, 20, 14, 0.12), transparent 30%, transparent 62%, rgba(18, 20, 14, 0.4)); }
+.photo::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--grain); background-size: 160px 160px; opacity: 0.32; mix-blend-mode: overlay; }
+.photo .eyebrow { color: var(--on-photo-muted); }
 
-/* Pale lime highlight card: calories */
-.kcal-card { background: var(--highlight); color: var(--on-highlight); border-radius: var(--radius-lg); padding: 18px 20px 16px; }
-.kcal-card .eyebrow { color: color-mix(in srgb, var(--on-highlight) 72%, transparent); }
-.kcal-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
-.kcal-big { font-size: clamp(56px, 17vw, 72px); font-weight: 300; letter-spacing: -0.05em; line-height: 1; margin-top: 6px; }
-.kcal-big.c-red { color: var(--red); }
-.kcal-unit { font-family: var(--mono); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; padding-bottom: 10px; color: color-mix(in srgb, var(--on-highlight) 72%, transparent); }
-.kcal-bar { position: relative; height: 4px; margin: 14px 0 10px; border-radius: 999px; background: color-mix(in srgb, var(--on-highlight) 12%, transparent); overflow: hidden; }
-.kcal-bar .arc-bar { position: absolute; inset: 0; border-radius: inherit; background: var(--accent); transform-origin: left center; transform: scaleX(0); transition: transform 1.2s var(--ease), background-color 0.4s; }
-.kcal-bar .arc-bar.c-red { background: var(--over); }
-.kcal-meta { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: color-mix(in srgb, var(--on-highlight) 75%, transparent); }
-.kcal-meta b { color: var(--on-highlight); font-weight: 500; }
-
-/* Nutrient status: segmented bar, counts, chips */
-.status-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
-.seg-bar { display: flex; gap: 4px; height: 6px; margin: 14px 0 12px; }
-.seg-bar i { flex: 0 0 0; min-width: 0; border-radius: 999px; transition: flex-grow 1s var(--ease); }
-.status-card.empty-day .seg-bar { background: var(--track); border-radius: 999px; }
-.s-optimal { --s: var(--lime-fill); --s-ink: var(--green); }
-.s-good { --s: var(--good); --s-ink: var(--accent); }
-.s-low { --s: var(--low); --s-ink: var(--amber); }
-.s-over { --s: var(--over); --s-ink: var(--red); }
-.seg-bar i, .dot { background: var(--s); }
-.status-counts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-.status-counts b { display: block; font-size: 26px; font-weight: 300; letter-spacing: -0.03em; line-height: 1.1; }
-.status-counts span { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); }
-.dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
-.chip-group { margin-top: 18px; }
-.chip-h { font-size: 14px; color: var(--muted); margin: 0 2px 10px; }
-.nchips { display: flex; flex-wrap: wrap; gap: 8px; }
-.nchip { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 0 13px 0 6px; border-radius: 999px; background: var(--card-2); color: var(--text); text-decoration: none; font-size: 13.5px; }
-.nchip b { font-weight: 500; }
-.nchip-ic { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--s); color: #1c1c1a; font-style: normal; }
-.nchip-ic svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.cal-card { padding: 22px 16px 16px; }
+.cal-ring { position: relative; width: min(250px, 72%); aspect-ratio: 1; margin: 4px auto 16px; }
+.cal-ring svg { width: 100%; height: 100%; overflow: visible; }
+.ring-halo { fill: none; stroke: var(--on-photo); stroke-width: 1; stroke-dasharray: 0.12 0.9; stroke-linecap: round; opacity: 0.45; }
+.ring-track { fill: none; stroke: rgba(255, 255, 255, 0.2); stroke-width: 7; }
+.cal-ring .arc-bar { fill: none; stroke: var(--lime); stroke-width: 7; stroke-linecap: round; filter: drop-shadow(0 0 6px rgba(216, 240, 122, 0.8)) drop-shadow(0 0 16px rgba(216, 240, 122, 0.35)); transition: stroke-dashoffset 1.4s var(--ease), opacity 0.4s, stroke 0.4s; }
+.cal-ring .arc-bar.c-red { stroke: #f4a7a0; filter: drop-shadow(0 0 8px rgba(244, 167, 160, 0.7)); }
+.ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; text-shadow: 0 1px 14px rgba(0, 0, 0, 0.25); }
+.cal-big { font-size: clamp(50px, 16vw, 66px); font-weight: 300; letter-spacing: -0.05em; line-height: 0.95; margin: 8px 0 6px; }
+.cal-big.over { color: #ffd3cd; }
+.cal-sub { font-size: 14px; color: var(--on-photo-muted); }
+.cal-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; border-radius: 20px; overflow: hidden; background: var(--glass-line); border: 1px solid var(--glass-line); -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%); }
+.cal-row > div { display: flex; flex-direction: column; gap: 2px; padding: 12px 16px; background: var(--glass); }
+.cal-row .eyebrow { font-size: 10px; }
+.cal-row b { font-size: 24px; font-weight: 300; letter-spacing: -0.03em; line-height: 1.1; }
+@media (prefers-reduced-motion: reduce) { .photo-bg { animation: none; } }
 
 /* ---------- Section headers ---------- */
 .section-h { display: flex; align-items: center; gap: 12px; margin: 26px 6px 12px; }
