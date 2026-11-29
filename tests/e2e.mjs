@@ -1172,24 +1172,22 @@ await step('water jar overflows once the goal is beaten', async () => {
   assert.equal(await glass.locator('.puddle').evaluate((e) => getComputedStyle(e).transform), 'none', 'pool stays');
 });
 
-await step('central + button opens add food; appearance switch applies themes', async () => {
+await step('central + button opens add food; one dark cinematic look on every screen, each with its own backdrop', async () => {
   await page.goto(BASE + '#/today');
   await page.waitForTimeout(400);
   await page.locator('[data-fab]').click();
   await page.waitForTimeout(450);
   assert.match(await topSheet().locator('h2').textContent(), /^Add to (Breakfast|Lunch|Dinner|Snacks)$/);
   await closeTop();
+  // White text on a dark page, and the Appearance switch is gone
+  const look = await page.evaluate(() => ({ text: getComputedStyle(document.body).color, bg: getComputedStyle(document.documentElement).backgroundColor, route: document.body.dataset.route }));
+  assert.equal(look.text, 'rgb(246, 244, 236)');
+  assert.equal(look.bg, 'rgb(18, 17, 14)');
+  assert.equal(look.route, 'today');
   await page.goto(BASE + '#/settings');
   await page.waitForTimeout(400);
-  await page.locator('[data-theme="dark"]').click();
-  await page.waitForTimeout(200);
-  assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark');
-  await page.reload();
-  await page.waitForTimeout(300);
-  assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark', 'theme survives reload');
-  await page.locator('[data-theme="system"]').click();
-  await page.waitForTimeout(200);
-  assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), undefined);
+  assert.equal(await page.evaluate(() => document.body.dataset.route), 'settings', 'each screen picks its own backdrop');
+  assert.ok(await page.locator('[data-theme="dark"]').isHidden(), 'no appearance switch');
 });
 
 await step('tracked nutrients: presets, toggles, per-group select/clear, targets with reset, hidden everywhere, history kept', async () => {

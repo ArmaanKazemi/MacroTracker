@@ -11,7 +11,7 @@ import { mountGut } from './gutview.js';
 import { mountPlan } from './plannerview.js';
 import { openAddFood } from './sheets.js';
 
-window.APP_VERSION = '2.24.0';
+window.APP_VERSION = '2.25.0';
 
 const view = document.getElementById('view');
 const state = { date: todayKey(), foodsTab: 'mine' };
@@ -35,6 +35,7 @@ function route() {
     const returning = key === 'today' && window.__prevRoute?.startsWith('#/meal');
     currentName = ident;
     view.dataset.route = key;
+    document.body.dataset.route = key; // each screen has its own backdrop mood
     current = mount(view, state);
     view.classList.remove('view-enter');
     void view.offsetWidth;

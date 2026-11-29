@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Pithos — calm wellness design system
+   Pithos — cinematic design system
    Warm cream paper, deep moss hero cards with film grain, a glowing lime accent.
    Geist for text and big light numerals; Geist Mono for small uppercase labels.
    All colours live in the tokens below (light, then dark).
@@ -13,80 +13,71 @@
 @font-face { font-family: "Geist Mono"; font-weight: 500; font-style: normal; font-display: swap; src: url("../fonts/geist-mono-latin-500-normal.woff2") format("woff2"); }
 
 :root {
-  /* ---- Light: cream ---- */
-  --bg: #f5f3ed;            /* page */
-  --bg-2: #ece9df;
-  --card: #fbfaf6;          /* cards, a touch lighter than the page */
-  --card-2: #efede5;        /* inset fills: chips, segmented controls */
-  --line: #e4e0d4;          /* hairlines inside cards (cards themselves have no border) */
-  --text: #1c1c1a;          /* warm charcoal */
-  --muted: #56524a;         /* secondary text */
-  --muted-strong: #4a463f; /* page subtitles, which sit on the glow */
-  --dim: #5a564e;           /* tertiary text, placeholders (still AA on cream) */
-  --sheet: #f8f7f2;
-  --track: #e7e4da;
+  /* ---- One cinematic palette: white text straight on a deep, blurred photo ---- */
+  --bg: #12110e;            /* page (also the browser/status bar colour) */
+  --bg-2: #181713;
+  --card: rgba(255, 255, 255, 0.06);   /* translucent fills: insets, rows, tiles */
+  --card-solid: #1c1b17;               /* opaque, where something must be covered (a row being swiped) */
+  --card-2: rgba(255, 255, 255, 0.09); /* chips, segmented controls, icon discs */
+  --line: rgba(255, 255, 255, 0.16);   /* hairline dividers */
+  --text: #f6f4ec;          /* warm white */
+  --muted: #e4e1d7;         /* secondary text (AA on the brightest part of the photo) */
+  --muted-strong: #e6e3d9;
+  --dim: #dcd9ce;           /* tertiary text, placeholders */
+  --sheet: #1a1916;
+  --sheet-glass: rgba(24, 23, 20, 0.84);
+  --track: rgba(255, 255, 255, 0.16);
 
-  /* Hero: a soft, motion-blurred "photo" (built in CSS, works offline) with film grain */
-  --on-photo: #fbfaf5;
-  --on-photo-muted: #f4f2ea;
-  --photo-scrim: rgba(18, 20, 14, 0.7);  /* behind the ring's text, for contrast */
-  --photo-dim: 1;                          /* dark mode dims the photo */
-  --page-end: #ebe6dc;                     /* colour at the very bottom (behind the tab bar) */
-  --glass-edge: rgba(255, 255, 255, 0.55);
-  --card-glass: rgba(251, 250, 246, 0.72); /* frosted cards over the page gradient */
-  --meal-glass: rgba(251, 250, 246, 0.62); /* meal cards: frosted glass, the blurred page shows through */
-  --meal-solid: #f1efe8;                   /* opaque, behind a row while it's swiped */
-  --meal-icon-bg: rgba(255, 255, 255, 0.55);
-  --page-wash: 0.5;                        /* strength of the blurred photo behind the whole page */
-  --wash: 0.2;                           /* strength of the soft photo wash at the top of every screen */
-  --wash-bright: 1.3;                     /* the wash is lifted on light pages so grey text stays readable */
-  --photo-paint:
-    radial-gradient(32% 22% at 20% 14%, #34502a, transparent 72%),
-    radial-gradient(30% 18% at 64% 18%, #4f7334, transparent 72%),
-    radial-gradient(26% 12% at 42% 30%, #a9c07a, transparent 72%),
-    radial-gradient(40% 16% at 82% 34%, #dfe6ea, transparent 72%),
-    radial-gradient(55% 24% at 45% 56%, #d6dadc, transparent 72%),
-    radial-gradient(34% 26% at 90% 78%, #cf8d50, transparent 72%),
-    radial-gradient(40% 24% at 70% 98%, #8a6a35, transparent 72%),
-    radial-gradient(45% 26% at 10% 92%, #6b5a2c, transparent 72%),
-    linear-gradient(178deg, #5f7d45 0%, #93a77a 24%, #bcc6c6 46%, #c9cbc6 58%, #b79a6f 78%, #6e5a30 100%);
-  --glass: rgba(20, 22, 16, 0.5);
+  /* The calorie ring card */
+  --on-photo: #f6f4ec;
+  --on-photo-muted: #ebe8de;
+  --photo-dim: 1;
+  --page-end: #0f0e0c;                 /* colour at the very bottom (behind the tab bar) */
+  --glass: rgba(14, 14, 12, 0.42);
   --glass-line: rgba(255, 255, 255, 0.16);
+  --glass-edge: rgba(255, 255, 255, 0.16);
 
-  /* Accent and status */
-  --lime: #d8f07a;          /* rings, toggles, "optimal" on green */
-  --lime-fill: #cbe65c;     /* lime bars on cream (a touch deeper so they read) */
-  --highlight: #eef5c8;     /* pale lime highlight card */
-  --on-highlight: #1c1c1a;
-  --good: #9aa77a;          /* sage */
-  --low: #f0b070;           /* soft orange: low / high */
-  --over: #d27474;          /* muted rose: way off */
+  /* The blurred photo behind every screen: a different mood per screen, all deep and dark */
+  --backdrop:
+    radial-gradient(70% 20% at 30% 6%, rgba(150, 160, 128, 0.55), transparent 75%),
+    radial-gradient(70% 34% at 82% 34%, rgba(72, 102, 44, 0.75), transparent 72%),
+    radial-gradient(60% 30% at 18% 58%, rgba(104, 132, 66, 0.6), transparent 72%),
+    radial-gradient(70% 30% at 92% 86%, rgba(138, 88, 40, 0.5), transparent 72%),
+    linear-gradient(180deg, #252a1e 0%, #1c2117 45%, #121310 100%);
+  --photo-paint: var(--backdrop);
 
-  /* Older names, mapped onto the new palette. These are TEXT-safe on cream (AA);
-     fills use the fill tokens above. */
-  --accent: #2a2925;        /* warm charcoal: links, primary and add buttons */
-  --accent-2: #d9d4c7;
-  --on-accent: #f7f6ee;
-  --green: #556314;         /* "met" text */
-  --amber: #844d0d;         /* "getting there" / warning text */
-  --red: #a63c3c;           /* "low" / "over" text */
-  --blue: #3c6878;
-  --gold: #9aa77a;          /* decorative lines (goal lines, ticks) */
-  --hero-glow: #eef0e2;
+  /* Accent and status (bright, for dark backgrounds) */
+  --lime: #d8f07a;
+  --lime-fill: #d8f07a;
+  --highlight: rgba(216, 240, 122, 0.14);
+  --on-highlight: #f6f4ec;
+  --good: #b7c497;
+  --low: #f0b070;
+  --over: #e88e86;
 
-  --shadow: 0 1px 2px rgba(40, 38, 25, 0.04), 0 18px 40px -24px rgba(40, 38, 25, 0.28);
-  --water-top: #9cc6cf;
-  --water-bottom: #4d7f8c;
-  --water-back: #b9d7dc;
-  --vessel-fill: #efede5;
-  --vessel-line: #8a8578;
+  --accent: #f6f4ec;        /* links */
+  --accent-2: rgba(255, 255, 255, 0.12);
+  --on-accent: #1c1c1a;
+  --green: #d8f07a;         /* "met" text and tags */
+  --amber: #f7cc9c;
+  --red: #f6b8b0;
+  --blue: #a6d0dc;
+  --gold: #b7c497;
+  --hero-glow: transparent;
+
+  --shadow: none;
+  --water-top: #8fc0cc;
+  --water-bottom: #3d7282;
+  --water-back: #5d8f9c;
+  --vessel-fill: rgba(255, 255, 255, 0.06);
+  --vessel-line: #d6d3c8;
 
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 
   --sans: "Geist", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --serif: var(--sans);     /* headings and numerals now use the sans, light */
-  --caps: var(--mono);      /* small uppercase labels */
+  --serif: var(--sans);
+  --caps: var(--mono);
 
   --radius: 26px;
   --radius-lg: 32px;
@@ -96,35 +87,7 @@
   --hero-overlap: 0px;
   --edge: 0px; /* extra room below the status bar, see display-mode rule below */
   --tabbar-h: 76px;
-  color-scheme: light;
-}
-
-/* ---- Dark: deep olive night (not pure black) ---- */
-:root[data-theme="dark"] {
-  --bg: #121210; --bg-2: #181815; --card: #1c1c19; --card-2: #272622; --line: #302f2a;
-  --text: #f1efe6; --muted: #c2c0b3; --muted-strong: #d2d0c4; --dim: #b4b2a5; --sheet: #181815; --track: #2e2d28;
-  --photo-dim: 0.62; --wash: 0.26;
-  --page-end: #1a1713; --glass-edge: rgba(255, 255, 255, 0.06); --card-glass: rgba(30, 31, 28, 0.72); --meal-glass: rgba(30, 31, 28, 0.6); --meal-solid: #1e1f1c; --meal-icon-bg: rgba(255, 255, 255, 0.06); --page-wash: 0.4; --wash-bright: 0.62; --wash-bright: 0.62; --glass: rgba(10, 12, 8, 0.34); --glass-line: rgba(255, 255, 255, 0.1);
-  --lime-fill: #d8f07a; --highlight: #2d3320; --on-highlight: #f1efe6;
-  --accent: #ece7da; --accent-2: #3a3830; --on-accent: #1c1c1a;
-  --green: #d8f07a; --amber: #f0b070; --red: #e69393; --blue: #92bfcc; --gold: #8a9670; --hero-glow: #1c2017;
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 18px 40px -24px rgba(0, 0, 0, 0.8);
-  --water-top: #7fb0bd; --water-bottom: #33606c; --water-back: #4a7884; --vessel-fill: #222719; --vessel-line: #a7a293;
   color-scheme: dark;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #121210; --bg-2: #181815; --card: #1c1c19; --card-2: #272622; --line: #302f2a;
-    --text: #f1efe6; --muted: #c2c0b3; --muted-strong: #d2d0c4; --dim: #b4b2a5; --sheet: #181815; --track: #2e2d28;
-    --photo-dim: 0.62; --wash: 0.26;
-  --page-end: #1a1713; --glass-edge: rgba(255, 255, 255, 0.06); --card-glass: rgba(30, 31, 28, 0.72); --meal-glass: rgba(30, 31, 28, 0.6); --meal-solid: #1e1f1c; --meal-icon-bg: rgba(255, 255, 255, 0.06); --page-wash: 0.4; --wash-bright: 0.62; --wash-bright: 0.62; --glass: rgba(10, 12, 8, 0.34); --glass-line: rgba(255, 255, 255, 0.1);
-    --lime-fill: #d8f07a; --highlight: #2d3320; --on-highlight: #f1efe6;
-    --accent: #ece7da; --accent-2: #3a3830; --on-accent: #1c1c1a;
-    --green: #d8f07a; --amber: #f0b070; --red: #e69393; --blue: #92bfcc; --gold: #8a9670; --hero-glow: #1c2017;
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 18px 40px -24px rgba(0, 0, 0, 0.8);
-    --water-top: #7fb0bd; --water-bottom: #33606c; --water-back: #4a7884; --vessel-fill: #222719; --vessel-line: #a7a293;
-    color-scheme: dark;
-  }
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -491,7 +454,7 @@ select.input { background-image: linear-gradient(45deg, transparent 50%, var(--m
 #toast.show { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
 #toast span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 #toast button { border: 0; background: transparent; color: var(--accent-2); font-weight: 800; min-height: 44px; padding: 0 12px; }
-:root[data-theme="dark"] #toast button { color: var(--accent); }
+#toast button { color: var(--accent); }
 #toast:not(:has(button)) { padding-right: 16px; }
 
 .spin { width: 22px; height: 22px; border: 3px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 18px auto; }
@@ -740,8 +703,7 @@ select.input { background-image: linear-gradient(45deg, transparent 50%, var(--m
 .tr-svg .yl { text-anchor: end; }
 .tr-svg .xl { text-anchor: middle; }
 .tr-svg .b { fill: color-mix(in srgb, var(--accent) var(--bar-mix, 34%), var(--card)); transition: fill 0.2s; }
-:root[data-theme="dark"] .tr-svg, :root[data-theme="dark"] .lg-bar { --bar-mix: 48%; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tr-svg, :root:not([data-theme="light"]) .lg-bar { --bar-mix: 48%; } }
+.tr-svg, .lg-bar { --bar-mix: 48%; }
 .tr-svg .b.over { fill: color-mix(in srgb, var(--red) 45%, var(--card)); }
 .tr-svg .tl { fill: none; stroke: var(--accent); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .tr-svg .d { fill: var(--card); stroke: var(--accent); stroke-width: 2; }
@@ -967,3 +929,133 @@ select.input { background-image: linear-gradient(45deg, transparent 50%, var(--m
 .shop-line.done b { text-decoration: line-through; color: var(--muted); }
 .shop-line .iconbtn { width: 34px; height: 34px; }
 .shop-text { min-height: 300px; font-family: ui-monospace, Menlo, monospace; font-size: 13.5px; padding-top: 10px; }
+
+/* ==========================================================================
+   Cinematic look: every screen sits on a deep, blurred photo; content goes straight
+   on it with hairline dividers (no tiles), white text, mono labels, lime accents.
+   These rules come last and override the earlier component styles.
+   ========================================================================== */
+
+/* One mood per screen */
+body[data-route="nutrients"], body[data-route="tracked"] { --backdrop:
+    radial-gradient(80% 16% at 40% 5%, rgba(168, 108, 66, 0.75), transparent 75%),
+    radial-gradient(70% 36% at 18% 34%, rgba(112, 126, 132, 0.6), transparent 72%),
+    radial-gradient(60% 40% at 86% 62%, rgba(52, 62, 74, 0.7), transparent 72%),
+    linear-gradient(180deg, #2a2421 0%, #1b1d20 40%, #121314 100%); }
+body[data-route="trends"] { --backdrop:
+    radial-gradient(70% 30% at 70% 22%, rgba(118, 132, 140, 0.6), transparent 72%),
+    radial-gradient(60% 30% at 20% 50%, rgba(44, 56, 70, 0.7), transparent 72%),
+    radial-gradient(70% 26% at 80% 90%, rgba(150, 90, 50, 0.5), transparent 72%),
+    linear-gradient(180deg, #1d2125 0%, #171a1d 50%, #111211 100%); }
+body[data-route="foods"], body[data-route="plan"], body[data-route="meal"] { --backdrop:
+    radial-gradient(80% 14% at 45% 8%, rgba(160, 104, 58, 0.75), transparent 75%),
+    radial-gradient(70% 30% at 70% 38%, rgba(104, 106, 110, 0.55), transparent 72%),
+    radial-gradient(70% 34% at 90% 74%, rgba(130, 64, 28, 0.6), transparent 72%),
+    linear-gradient(180deg, #2a231d 0%, #1b1a1a 45%, #121110 100%); }
+body[data-route="gut"] { --backdrop:
+    radial-gradient(70% 24% at 25% 10%, rgba(130, 140, 120, 0.55), transparent 75%),
+    radial-gradient(70% 36% at 80% 46%, rgba(70, 96, 44, 0.7), transparent 72%),
+    radial-gradient(60% 30% at 15% 80%, rgba(60, 70, 50, 0.6), transparent 72%),
+    linear-gradient(180deg, #23271f 0%, #1a1f17 50%, #121310 100%); }
+body[data-route="settings"] { --backdrop:
+    radial-gradient(70% 26% at 70% 12%, rgba(110, 118, 124, 0.55), transparent 75%),
+    radial-gradient(60% 34% at 15% 60%, rgba(60, 64, 70, 0.6), transparent 72%),
+    linear-gradient(180deg, #1e1f21 0%, #161717 50%, #111110 100%); }
+
+/* The photo itself: fixed, heavily blurred, with film grain */
+html { background: var(--bg); }
+body { background: transparent; }
+body::before { content: ""; position: fixed; inset: -100px; z-index: -2; pointer-events: none; background: var(--backdrop); filter: blur(54px) saturate(1.1) brightness(0.88); opacity: 1; transition: background 0.6s; }
+body::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--grain); background-size: 160px 160px; opacity: 0.2; mix-blend-mode: overlay; }
+#view::before { display: none; }
+
+/* Type */
+.title { color: var(--text); font-weight: 300; }
+.eyebrow, .section-h span, .list-h, .stat-l, .side-l { color: var(--muted); }
+
+/* Sections instead of tiles: transparent, separated by hairlines */
+.card { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; box-shadow: none; padding: 18px 2px 14px; margin-bottom: 4px; }
+.card .swipe-content, .swipe-content { --swipe-bg: transparent; }
+.swipe.swiping .swipe-content, .swipe.open .swipe-content { --swipe-bg: var(--card-solid); }
+.sheet .swipe.swiping .swipe-content, .sheet .swipe.open .swipe-content { --swipe-bg: var(--sheet); }
+.pantry-row { background: transparent; }
+
+/* Calorie ring: straight on the photo, no tile */
+.cal-wrap .photo-glow, .cal-card > .photo-bg { display: none; }
+.cal-card.photo { background: transparent; box-shadow: none; clip-path: none; -webkit-mask-image: none; transform: none; overflow: visible; padding: 8px 2px 4px; }
+.cal-card.photo::before { background: radial-gradient(44% 38% at 50% 40%, rgba(8, 8, 6, 0.35), transparent 80%); }
+.cal-card.photo::after { display: none; }
+.cal-row { background: transparent; border: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); border-radius: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.cal-row > div { background: transparent; padding: 12px 2px; }
+.cal-row > div + div { border-left: 1px solid var(--line); padding-left: 16px; }
+
+/* Macros: three columns divided by hairlines */
+.macro-grid { gap: 0; border-top: 0; margin: 14px 0 6px; }
+.macro { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; border: 0; border-radius: 0; box-shadow: none; padding: 4px 12px 8px; }
+.macro:first-child { padding-left: 2px; }
+.macro + .macro { border-left: 1px solid var(--line); }
+
+/* Meals: a list on the photo */
+.meal { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 16px 2px 10px; }
+.meal-icon, .meal-top-icon { background: transparent; border: 1px solid var(--line); color: var(--text); }
+.item { border-top-color: var(--line); }
+.item-kcal small { color: var(--muted); }
+
+/* Buttons: round outlined icons, lime pill for the main action */
+.iconbtn { background: rgba(14, 14, 12, 0.35); border: 1px solid rgba(255, 255, 255, 0.2); color: var(--text); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.iconbtn.add { background: rgba(14, 14, 12, 0.35); color: var(--lime); border-color: rgba(216, 240, 122, 0.45); }
+.iconbtn.accent { background: var(--lime); color: #1c1c1a; border-color: transparent; }
+.iconbtn.gear, .iconbtn.chev { background: transparent; border-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.btn { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.18); color: var(--text); }
+.btn.go, .btn.primary { background: var(--lime); color: #1c1c1a; border-color: transparent; box-shadow: none; }
+.btn.danger { background: rgba(232, 142, 134, 0.14); color: var(--red); border-color: rgba(232, 142, 134, 0.35); }
+.btn.link { background: transparent; border: 0; color: var(--muted); }
+.chip { background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.18); color: var(--text); }
+.chip.primary { background: rgba(216, 240, 122, 0.14); border-color: rgba(216, 240, 122, 0.4); color: var(--lime); }
+.tab-add { background: var(--lime); color: #1c1c1a; box-shadow: 0 8px 24px -6px rgba(216, 240, 122, 0.55); }
+
+/* Segmented controls */
+.seg { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.1); }
+.seg button { color: var(--muted); }
+.seg button[aria-selected="true"], .seg button[aria-checked="true"] { background: var(--text); color: #1c1c1a; box-shadow: none; }
+
+/* Date switcher */
+.topbar .datesw { background: rgba(14, 14, 12, 0.3); border: 1px solid var(--line); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+
+/* Forms */
+.input, select.input { background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.2); color: var(--text); }
+.input:focus { border-color: var(--lime); box-shadow: 0 0 0 3px rgba(216, 240, 122, 0.18); }
+.input::placeholder { color: var(--dim); opacity: 0.8; }
+select.input option { background: #1c1b17; color: var(--text); }
+
+/* Tags: lime mono, like the reference */
+.pill { font-family: var(--mono); font-weight: 500; letter-spacing: 0.1em; }
+.pill.ok { background: rgba(216, 240, 122, 0.12); color: var(--lime); }
+.pill.mid { background: rgba(240, 176, 112, 0.14); color: var(--amber); }
+.pill.low { background: rgba(232, 142, 134, 0.14); color: var(--red); }
+.pill.na, .tag { background: rgba(255, 255, 255, 0.08); color: var(--muted); border-color: transparent; }
+
+/* Bars */
+.track { background: var(--track); }
+.fill.bg-green, .fill { background: var(--lime); }
+.fill.bg-amber { background: var(--low); }
+.fill.bg-red { background: var(--over); }
+
+/* Other tiles that used solid fills */
+.tr-card, .same-y-row, .trk-link, .plan-entry, .preview, .supp-pill { background: rgba(255, 255, 255, 0.05); border: 1px solid var(--line); box-shadow: none; }
+
+/* Tab bar and sheets: dark glass */
+.tabbar { background: rgba(16, 16, 14, 0.55); border: 1px solid rgba(255, 255, 255, 0.12); box-shadow: 0 16px 40px -16px rgba(0, 0, 0, 0.8); }
+.tabbar a { color: var(--dim); }
+.tabbar a[aria-current="page"] { color: var(--text); }
+.tab-ind { background: rgba(255, 255, 255, 0.1); }
+.tabbar a .knob { fill: transparent; }
+.bottom-veil { background: linear-gradient(180deg, rgba(15, 14, 12, 0) 0, rgba(15, 14, 12, 0.7) 42px, rgba(15, 14, 12, 0.85) 56px); }
+.sheet { background: var(--sheet-glass); -webkit-backdrop-filter: blur(30px) saturate(1.2); backdrop-filter: blur(30px) saturate(1.2); box-shadow: 0 -20px 60px -20px rgba(0, 0, 0, 0.8); }
+.sheet-foot { background: transparent; border-top: 1px solid var(--line); }
+.sheet-back { background: rgba(0, 0, 0, 0.5); }
+.sheet-grab { background: rgba(255, 255, 255, 0.25); }
+.tr-card { background: transparent; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 18px 2px; }
+.plan-day { border-radius: 0; }
+.plan-day.today { border-color: var(--line); border-top-color: rgba(216, 240, 122, 0.6); }
+.plan-slot { background: rgba(255, 255, 255, 0.05); }

@@ -294,8 +294,9 @@ export function mountSettings(view) {
       </a>
       <p class="note" style="margin-bottom:0">Choose which vitamins, minerals, fibre and fats to track, and set their daily targets and upper limits.</p>
     </section>`);
+  // Appearance: there is one look now (the dark, cinematic one), so the switch is hidden.
   const look = el(`
-    <section class="card">
+    <section class="card" hidden>
       <div class="eyebrow">Appearance</div>
       <div class="seg" role="tablist" style="margin:12px 0 2px"><button role="tab" data-theme="system">Automatic</button><button role="tab" data-theme="light">Light</button><button role="tab" data-theme="dark">Dark</button></div>
     </section>`);
