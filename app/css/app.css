@@ -1059,3 +1059,10 @@ select.input option { background: #1c1b17; color: var(--text); }
 .plan-day { border-radius: 0; }
 .plan-day.today { border-color: var(--line); border-top-color: rgba(216, 240, 122, 0.6); }
 .plan-slot { background: rgba(255, 255, 255, 0.05); }
+
+/* Optical centring: letter-spacing is also added after the last character, which pushes
+   centred text sideways (tight numbers drift right, wide-tracked labels drift left).
+   These margins cancel that trailing space so the ink sits on the true centre. */
+.cal-big { margin-right: 0.05em; font-variant-numeric: lining-nums proportional-nums; font-feature-settings: "lnum", "pnum"; } /* fixed-width digits leave a gap beside a "1" */
+.ring-center .eyebrow { margin-right: -0.14em; }
+.datesw .label { text-indent: 0.14em; }
