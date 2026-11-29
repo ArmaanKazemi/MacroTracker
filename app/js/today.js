@@ -41,6 +41,8 @@ export function mountToday(view, state) {
   const hero = el(`
     <section class="hero" aria-label="Calories">
       <div class="datebar" data-datebar></div>
+      <div class="cal-wrap">
+      <div class="photo-glow" aria-hidden="true"></div>
       <div class="cal-card photo">
         <div class="photo-bg" aria-hidden="true"><i></i></div>
         <div class="cal-ring">
@@ -59,6 +61,7 @@ export function mountToday(view, state) {
           <div><span class="eyebrow">Eaten</span><b data-eaten>0</b></div>
           <div><span class="eyebrow">Of goal</span><b data-pct>0%</b></div>
         </div>
+      </div>
       </div>
     </section>`);
   view.appendChild(hero);
