@@ -20,8 +20,9 @@
   --card-2: #efede5;        /* inset fills: chips, segmented controls */
   --line: #e4e0d4;          /* hairlines inside cards (cards themselves have no border) */
   --text: #1c1c1a;          /* warm charcoal */
-  --muted: #5f5b52;         /* secondary text */
-  --dim: #66625a;           /* tertiary text, placeholders (still AA on cream) */
+  --muted: #56524a;         /* secondary text */
+  --muted-strong: #4a463f; /* page subtitles, which sit on the glow */
+  --dim: #5a564e;           /* tertiary text, placeholders (still AA on cream) */
   --sheet: #f8f7f2;
   --track: #e7e4da;
 
@@ -30,7 +31,14 @@
   --on-photo-muted: #f4f2ea;
   --photo-scrim: rgba(18, 20, 14, 0.7);  /* behind the ring's text, for contrast */
   --photo-dim: 1;                          /* dark mode dims the photo */
-  --wash: 0.36;                           /* strength of the soft photo wash at the top of every screen */
+  --page-end: #ebe6dc;                     /* colour at the very bottom (behind the tab bar) */
+  --glass-edge: rgba(255, 255, 255, 0.55);
+  --card-glass: rgba(251, 250, 246, 0.72); /* frosted cards over the page gradient */
+  --meal-glass: rgba(251, 250, 246, 0.62); /* meal cards: frosted glass, the blurred page shows through */
+  --meal-solid: #f1efe8;                   /* opaque, behind a row while it's swiped */
+  --meal-icon-bg: rgba(255, 255, 255, 0.55);
+  --page-wash: 0.5;                        /* strength of the blurred photo behind the whole page */
+  --wash: 0.2;                           /* strength of the soft photo wash at the top of every screen */
   --wash-bright: 1.3;                     /* the wash is lifted on light pages so grey text stays readable */
   --photo-paint:
     radial-gradient(32% 22% at 20% 14%, #34502a, transparent 72%),
@@ -60,7 +68,7 @@
   --accent-2: #d9d4c7;
   --on-accent: #f7f6ee;
   --green: #556314;         /* "met" text */
-  --amber: #93560f;         /* "getting there" / warning text */
+  --amber: #844d0d;         /* "getting there" / warning text */
   --red: #a63c3c;           /* "low" / "over" text */
   --blue: #3c6878;
   --gold: #9aa77a;          /* decorative lines (goal lines, ticks) */
@@ -94,8 +102,9 @@
 /* ---- Dark: deep olive night (not pure black) ---- */
 :root[data-theme="dark"] {
   --bg: #121210; --bg-2: #181815; --card: #1c1c19; --card-2: #272622; --line: #302f2a;
-  --text: #f1efe6; --muted: #aeac9e; --dim: #9c9a8c; --sheet: #181815; --track: #2e2d28;
-  --photo-dim: 0.62; --wash: 0.3; --wash-bright: 0.62; --glass: rgba(10, 12, 8, 0.34); --glass-line: rgba(255, 255, 255, 0.1);
+  --text: #f1efe6; --muted: #c2c0b3; --muted-strong: #d2d0c4; --dim: #b4b2a5; --sheet: #181815; --track: #2e2d28;
+  --photo-dim: 0.62; --wash: 0.26;
+  --page-end: #1a1713; --glass-edge: rgba(255, 255, 255, 0.06); --card-glass: rgba(30, 31, 28, 0.72); --meal-glass: rgba(30, 31, 28, 0.6); --meal-solid: #1e1f1c; --meal-icon-bg: rgba(255, 255, 255, 0.06); --page-wash: 0.4; --wash-bright: 0.62; --wash-bright: 0.62; --glass: rgba(10, 12, 8, 0.34); --glass-line: rgba(255, 255, 255, 0.1);
   --lime-fill: #d8f07a; --highlight: #2d3320; --on-highlight: #f1efe6;
   --accent: #ece7da; --accent-2: #3a3830; --on-accent: #1c1c1a;
   --green: #d8f07a; --amber: #f0b070; --red: #e69393; --blue: #92bfcc; --gold: #8a9670; --hero-glow: #1c2017;
@@ -106,8 +115,9 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #121210; --bg-2: #181815; --card: #1c1c19; --card-2: #272622; --line: #302f2a;
-    --text: #f1efe6; --muted: #aeac9e; --dim: #9c9a8c; --sheet: #181815; --track: #2e2d28;
-    --photo-dim: 0.62; --wash: 0.3; --wash-bright: 0.62; --glass: rgba(10, 12, 8, 0.34); --glass-line: rgba(255, 255, 255, 0.1);
+    --text: #f1efe6; --muted: #c2c0b3; --muted-strong: #d2d0c4; --dim: #b4b2a5; --sheet: #181815; --track: #2e2d28;
+    --photo-dim: 0.62; --wash: 0.26;
+  --page-end: #1a1713; --glass-edge: rgba(255, 255, 255, 0.06); --card-glass: rgba(30, 31, 28, 0.72); --meal-glass: rgba(30, 31, 28, 0.6); --meal-solid: #1e1f1c; --meal-icon-bg: rgba(255, 255, 255, 0.06); --page-wash: 0.4; --wash-bright: 0.62; --wash-bright: 0.62; --glass: rgba(10, 12, 8, 0.34); --glass-line: rgba(255, 255, 255, 0.1);
     --lime-fill: #d8f07a; --highlight: #2d3320; --on-highlight: #f1efe6;
     --accent: #ece7da; --accent-2: #3a3830; --on-accent: #1c1c1a;
     --green: #d8f07a; --amber: #f0b070; --red: #e69393; --blue: #92bfcc; --gold: #8a9670; --hero-glow: #1c2017;
@@ -119,6 +129,7 @@
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; background: var(--bg); color: var(--text); }
+body { background: transparent; } /* the page gradient (body::before) shows through */
 body {
   font-family: var(--sans);
   font-size: 16px;
@@ -136,7 +147,9 @@ button { cursor: pointer; }
 .num { font-variant-numeric: lining-nums tabular-nums; font-feature-settings: "lnum", "tnum"; }
 
 html, body { overflow-x: clip; }
-#view { position: relative; isolation: isolate; }
+body::before { content: ""; position: fixed; inset: -90px; z-index: -2; pointer-events: none; background: var(--photo-paint); filter: blur(60px) saturate(1.1) brightness(var(--wash-bright)); opacity: var(--page-wash); }
+body::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--grain); background-size: 160px 160px; opacity: 0.18; mix-blend-mode: overlay; }
+#view { position: relative; z-index: 0; }
 #view::before {
   content: ""; position: absolute; z-index: -1; pointer-events: none;
   top: -40px; left: -70px; right: -70px; height: calc(var(--safe-top) + 380px);
@@ -166,6 +179,8 @@ html, body { overflow-x: clip; }
 
 /* ---------- Top bar & date switcher ---------- */
 .topbar { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; min-height: 56px; margin: 4px 2px 14px; flex-wrap: wrap; }
+/* Subtitles under a page title sit on the glow, so they use a slightly deeper grey */
+.title + .muted { color: var(--muted-strong); }
 .datesw { display: flex; align-items: center; gap: 2px; }
 .datesw button { width: 44px; height: 44px; border: 0; border-radius: 999px; background: transparent; display: grid; place-items: center; color: var(--text); }
 .datesw button:disabled { opacity: 0.25; }
@@ -231,11 +246,11 @@ html, body { overflow-x: clip; }
 .section-h span { font-family: var(--caps); font-size: 11px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
 
 /* ---------- Cards ---------- */
-.card { background: var(--card); border: 1px solid transparent; border-radius: var(--radius); padding: 20px; margin-bottom: 12px; box-shadow: var(--shadow); }
+.card { background: var(--card-glass); -webkit-backdrop-filter: blur(22px) saturate(1.25); backdrop-filter: blur(22px) saturate(1.25); border: 1px solid var(--glass-edge); border-radius: var(--radius); padding: 20px; margin-bottom: 12px; box-shadow: var(--shadow); }
 
 /* Macro cards */
 .macro-grid { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0; }
-.macro { background: var(--card); border: 1px solid transparent; border-radius: 22px; padding: 14px 14px 14px; box-shadow: var(--shadow); min-width: 0; }
+.macro { background: var(--card-glass); -webkit-backdrop-filter: blur(22px) saturate(1.25); backdrop-filter: blur(22px) saturate(1.25); border: 1px solid var(--glass-edge); border-radius: 22px; padding: 14px 14px 14px; box-shadow: var(--shadow); min-width: 0; }
 .macro-name { font-family: var(--mono); font-weight: 500; font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); line-height: 1.2; }
 .macro-val { font-family: var(--serif); font-weight: 400; letter-spacing: -0.015em; font-size: 13.5px; color: var(--muted); margin: 0 0 5px; white-space: nowrap; line-height: 1.15; }
 .macro-val b { font-size: 19px; font-weight: 600; color: var(--text); }
@@ -280,7 +295,10 @@ html, body { overflow-x: clip; }
 .chip:disabled { opacity: 0.4; }
 
 /* ---------- Meals ---------- */
-.meal { padding: 14px 14px 12px 14px; }
+.meal { padding: 14px 14px 12px 14px; background: var(--meal-glass); -webkit-backdrop-filter: blur(30px) saturate(1.5); backdrop-filter: blur(30px) saturate(1.5); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), var(--shadow); --swipe-bg: transparent; }
+/* A row being swiped needs a solid colour so the red Delete doesn't show through it */
+.meal .swipe.swiping .swipe-content, .meal .swipe.open .swipe-content { --swipe-bg: var(--meal-solid); }
+.meal .meal-icon { background: var(--meal-icon-bg); }
 .meal-head { display: flex; align-items: center; gap: 14px; }
 .meal-icon { width: 54px; height: 54px; flex: none; border-radius: 50%; display: grid; place-items: center; color: var(--accent); background: var(--card-2); border: 1px solid transparent; }
 .meal-icon svg { width: 34px; height: 34px; }
@@ -378,7 +396,7 @@ select.input { background-image: linear-gradient(45deg, transparent 50%, var(--m
 .bottom-veil {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 19; pointer-events: none;
   height: calc(var(--safe-bottom) + 10px + 64px + 56px);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 0%, transparent) 0, color-mix(in srgb, var(--bg) 88%, transparent) calc(56px - 14px), var(--bg) 56px);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--page-end) 0%, transparent) 0, color-mix(in srgb, var(--page-end) 70%, transparent) calc(56px - 14px), color-mix(in srgb, var(--page-end) 82%, transparent) 56px);
   -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
   -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 44px); mask-image: linear-gradient(180deg, transparent 0, #000 44px);
 }
@@ -443,6 +461,9 @@ select.input { background-image: linear-gradient(45deg, transparent 50%, var(--m
 .swipe.gone { height: 0 !important; opacity: 0; }
 .swipe-content { position: relative; z-index: 1; background: var(--swipe-bg, var(--card)); transition: transform 0.3s var(--ease); will-change: transform; }
 .sheet .swipe-content { --swipe-bg: var(--sheet); }
+/* Rows inside frosted cards stay see-through, and turn solid only while swiped */
+.card .swipe-content { --swipe-bg: transparent; }
+.card .swipe.swiping .swipe-content, .card .swipe.open .swipe-content { --swipe-bg: var(--card); }
 .swipe-del { visibility: hidden; position: absolute; inset: 1px 0; border: 0; background: var(--red); color: #fff; font-weight: 700; font-size: 15px; display: flex; align-items: center; justify-content: flex-end; padding-right: 22px; }
 .swipe.swiping .swipe-del, .swipe.open .swipe-del, .swipe.gone .swipe-del { visibility: visible; }
 .swipe > .result { border-top: 0; }
@@ -931,7 +952,7 @@ select.input { background-image: linear-gradient(45deg, transparent 50%, var(--m
 .rec-uses { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); white-space: nowrap; }
 .rec-uses .input { width: 70px; min-height: 38px; }
 [data-tags] .chip[aria-pressed="true"], .chips [data-rtag][aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
-.pantry-row { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px solid var(--line); background: var(--card); }
+.pantry-row { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px solid var(--line); }
 .swipe:first-child .pantry-row { border-top: 0; }
 .pantry-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; border: 0; background: transparent; color: var(--text); text-align: left; padding: 0; }
 .pantry-sub { font-size: 13px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
