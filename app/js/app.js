@@ -11,7 +11,7 @@ import { mountGut } from './gutview.js';
 import { mountPlan } from './plannerview.js';
 import { openAddFood } from './sheets.js';
 
-window.APP_VERSION = '2.22.0';
+window.APP_VERSION = '2.23.0';
 
 const view = document.getElementById('view');
 const state = { date: todayKey(), foodsTab: 'mine' };
@@ -34,6 +34,7 @@ function route() {
     window.__prevRoute = currentName;
     const returning = key === 'today' && window.__prevRoute?.startsWith('#/meal');
     currentName = ident;
+    view.dataset.route = key;
     current = mount(view, state);
     view.classList.remove('view-enter');
     void view.offsetWidth;

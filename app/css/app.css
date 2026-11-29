@@ -20,8 +20,8 @@
   --card-2: #efede5;        /* inset fills: chips, segmented controls */
   --line: #e4e0d4;          /* hairlines inside cards (cards themselves have no border) */
   --text: #1c1c1a;          /* warm charcoal */
-  --muted: #6b675d;         /* secondary text */
-  --dim: #6f6a61;           /* tertiary text, placeholders (still AA on cream) */
+  --muted: #5f5b52;         /* secondary text */
+  --dim: #66625a;           /* tertiary text, placeholders (still AA on cream) */
   --sheet: #f8f7f2;
   --track: #e7e4da;
 
@@ -30,6 +30,18 @@
   --on-photo-muted: #f4f2ea;
   --photo-scrim: rgba(18, 20, 14, 0.7);  /* behind the ring's text, for contrast */
   --photo-dim: 1;                          /* dark mode dims the photo */
+  --wash: 0.36;                           /* strength of the soft photo wash at the top of every screen */
+  --wash-bright: 1.3;                     /* the wash is lifted on light pages so grey text stays readable */
+  --photo-paint:
+    radial-gradient(32% 22% at 20% 14%, #34502a, transparent 72%),
+    radial-gradient(30% 18% at 64% 18%, #4f7334, transparent 72%),
+    radial-gradient(26% 12% at 42% 30%, #a9c07a, transparent 72%),
+    radial-gradient(40% 16% at 82% 34%, #dfe6ea, transparent 72%),
+    radial-gradient(55% 24% at 45% 56%, #d6dadc, transparent 72%),
+    radial-gradient(34% 26% at 90% 78%, #cf8d50, transparent 72%),
+    radial-gradient(40% 24% at 70% 98%, #8a6a35, transparent 72%),
+    radial-gradient(45% 26% at 10% 92%, #6b5a2c, transparent 72%),
+    linear-gradient(178deg, #5f7d45 0%, #93a77a 24%, #bcc6c6 46%, #c9cbc6 58%, #b79a6f 78%, #6e5a30 100%);
   --glass: rgba(20, 22, 16, 0.5);
   --glass-line: rgba(255, 255, 255, 0.16);
 
@@ -83,7 +95,7 @@
 :root[data-theme="dark"] {
   --bg: #121210; --bg-2: #181815; --card: #1c1c19; --card-2: #272622; --line: #302f2a;
   --text: #f1efe6; --muted: #aeac9e; --dim: #9c9a8c; --sheet: #181815; --track: #2e2d28;
-  --photo-dim: 0.62; --glass: rgba(10, 12, 8, 0.34); --glass-line: rgba(255, 255, 255, 0.1);
+  --photo-dim: 0.62; --wash: 0.3; --wash-bright: 0.62; --glass: rgba(10, 12, 8, 0.34); --glass-line: rgba(255, 255, 255, 0.1);
   --lime-fill: #d8f07a; --highlight: #2d3320; --on-highlight: #f1efe6;
   --accent: #ece7da; --accent-2: #3a3830; --on-accent: #1c1c1a;
   --green: #d8f07a; --amber: #f0b070; --red: #e69393; --blue: #92bfcc; --gold: #8a9670; --hero-glow: #1c2017;
@@ -95,7 +107,7 @@
   :root:not([data-theme="light"]) {
     --bg: #121210; --bg-2: #181815; --card: #1c1c19; --card-2: #272622; --line: #302f2a;
     --text: #f1efe6; --muted: #aeac9e; --dim: #9c9a8c; --sheet: #181815; --track: #2e2d28;
-    --photo-dim: 0.62; --glass: rgba(10, 12, 8, 0.34); --glass-line: rgba(255, 255, 255, 0.1);
+    --photo-dim: 0.62; --wash: 0.3; --wash-bright: 0.62; --glass: rgba(10, 12, 8, 0.34); --glass-line: rgba(255, 255, 255, 0.1);
     --lime-fill: #d8f07a; --highlight: #2d3320; --on-highlight: #f1efe6;
     --accent: #ece7da; --accent-2: #3a3830; --on-accent: #1c1c1a;
     --green: #d8f07a; --amber: #f0b070; --red: #e69393; --blue: #92bfcc; --gold: #8a9670; --hero-glow: #1c2017;
@@ -123,6 +135,14 @@ button { cursor: pointer; }
 [hidden] { display: none !important; }
 .num { font-variant-numeric: lining-nums tabular-nums; font-feature-settings: "lnum", "tnum"; }
 
+html, body { overflow-x: clip; }
+#view { position: relative; isolation: isolate; }
+#view::before {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  top: -40px; left: -70px; right: -70px; height: calc(var(--safe-top) + 380px);
+  background: var(--photo-paint); filter: blur(46px) saturate(1.1) brightness(var(--wash-bright)); opacity: var(--wash);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.75) 45%, transparent 100%); mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.75) 45%, transparent 100%);
+}
 #view {
   padding: calc(var(--safe-top) + var(--edge) + 10px) 16px calc(var(--tabbar-h) + var(--safe-bottom) + 30px);
   max-width: 560px;
@@ -172,20 +192,17 @@ button { cursor: pointer; }
 
 /* Calorie ring on a soft, motion-blurred "photo": misty greens over a pale sky
    and warm amber, like a long-exposure shot through trees. Pure CSS, no images. */
-.photo { position: relative; isolation: isolate; overflow: hidden; border-radius: var(--radius-lg); color: var(--on-photo); box-shadow: 0 30px 60px -34px rgba(50, 40, 20, 0.6); }
-.photo-bg { position: absolute; inset: -60px; z-index: -3; filter: blur(16px) saturate(1.08) brightness(var(--photo-dim)); animation: photo-drift 38s ease-in-out infinite alternate;
-  background:
-    radial-gradient(32% 22% at 20% 14%, #34502a, transparent 72%),
-    radial-gradient(30% 18% at 64% 18%, #4f7334, transparent 72%),
-    radial-gradient(26% 12% at 42% 30%, #a9c07a, transparent 72%),
-    radial-gradient(40% 16% at 82% 34%, #dfe6ea, transparent 72%),
-    radial-gradient(55% 24% at 45% 56%, #d6dadc, transparent 72%),
-    radial-gradient(34% 26% at 90% 78%, #cf8d50, transparent 72%),
-    radial-gradient(40% 24% at 70% 98%, #8a6a35, transparent 72%),
-    radial-gradient(45% 26% at 10% 92%, #6b5a2c, transparent 72%),
-    linear-gradient(178deg, #5f7d45 0%, #93a77a 24%, #bcc6c6 46%, #c9cbc6 58%, #b79a6f 78%, #6e5a30 100%); }
+.photo { position: relative; z-index: 1; isolation: isolate; overflow: hidden; border-radius: 36px; color: var(--on-photo);
+  clip-path: inset(0 round 36px); -webkit-mask-image: -webkit-radial-gradient(white, black); transform: translateZ(0); }
+/* The same photo, heavily blurred, glowing out behind the card so it melts into the page */
+.cal-wrap { position: relative; }
+.photo-glow { position: absolute; inset: 10px -14px -34px; z-index: 0; border-radius: 60px; background: var(--photo-paint); filter: blur(38px) saturate(1.2) brightness(var(--photo-dim)); opacity: 0.85; pointer-events: none; }
+.photo-bg { position: absolute; inset: -60px; z-index: -3; background: var(--photo-paint); filter: blur(26px) saturate(1.08) brightness(var(--photo-dim)); animation: photo-drift 38s ease-in-out infinite alternate; }
+/* Edges feathered with a soft inner light so the card reads as a gradient, not a tile */
+.photo > .photo-bg + * { position: relative; }
+.cal-card { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), inset 0 0 50px 6px rgba(255, 255, 255, 0.12); }
 /* Motion streaks across the top half, softened by the blur above */
-.photo-bg i { position: absolute; inset: 0 0 40% 0; background: repeating-linear-gradient(-22deg, rgba(255, 255, 255, 0.22) 0 8px, transparent 8px 26px, rgba(30, 55, 20, 0.28) 26px 34px, transparent 34px 60px); mix-blend-mode: soft-light; -webkit-mask-image: linear-gradient(180deg, #000 30%, transparent); mask-image: linear-gradient(180deg, #000 30%, transparent); }
+.photo-bg i { position: absolute; inset: 0 0 40% 0; background: repeating-linear-gradient(-22deg, rgba(255, 255, 255, 0.16) 0 10px, transparent 10px 30px, rgba(30, 55, 20, 0.2) 30px 40px, transparent 40px 70px); mix-blend-mode: soft-light; -webkit-mask-image: linear-gradient(180deg, #000 30%, transparent); mask-image: linear-gradient(180deg, #000 30%, transparent); }
 @keyframes photo-drift { from { transform: translate3d(-2%, -1%, 0) scale(1.04); } to { transform: translate3d(2%, 1.5%, 0) scale(1.1); } }
 /* A soft vignette behind the text, and film grain over everything */
 .photo::before { content: ""; position: absolute; inset: 0; z-index: -2; pointer-events: none; background: radial-gradient(64% 48% at 50% 42%, var(--photo-scrim) 0%, var(--photo-scrim) 46%, transparent 84%), linear-gradient(180deg, rgba(18, 20, 14, 0.12), transparent 30%, transparent 62%, rgba(18, 20, 14, 0.4)); }
