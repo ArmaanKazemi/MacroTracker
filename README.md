@@ -8,6 +8,7 @@ A dark, athletic-looking nutrition tracker that runs entirely in your browser. Y
 - **Meals:** tap a meal's name on Today to open its page: every food in it, total calories against the recommended range, and nutrition (protein, carbs with sugars and fibre, fat with saturates, sodium, potassium, and all vitamins and minerals) against that meal's share of your daily goals. Remove foods there with ✕ or a swipe (with Undo). The chevron on a meal card collapses its list; that's remembered.
 - **Quick log:** in the add-food sheet, tap **Quick log** and type everything you had, one food per line or separated by commas, e.g. `200g chicken breast, 2 eggs, 1 scoop impact whey` or `chicken wrap 450kcal 35p 40c 12f sodium 800mg`. Your saved foods are matched first, then CoFID. Amounts can be grams/ml, counts ("2 eggs", "half a banana") or your serving names ("1 scoop"). You can give your own values: kcal, protein/p, carbs/c, fat/f, sugar, sat fat, fibre, sodium (mg), salt (g, converted to sodium) and any vitamin or mineral. Values are for the amount you write: `greek yoghurt 150g 99kcal 15p` logs 150 g. Check the list, change a match or an amount, then **Log all** (Undo available). No AI, works offline, free.
 - **Water & supplements:** one card on Today; swipe sideways (or tap the tabs) between the water jar and your supplements. Supplements are compact two-column pills. Add each supplement with its dose and, optionally, what one dose contains (e.g. `vitamin d 25µg, epa+dha 500mg`). Tap a pill to tick it off for the day; anything it contains counts towards your nutrient totals (and Apple Health), without adding calories or "no data" warnings. If a supplement does have calories or macros, a **Supplements** line under the meals shows what it adds, so the meals plus that line always equal *Eaten*. Tap **Edit**, then a pill, to change or delete it.
+- **Medications:** a third tab on the same card. Add each medication with its dose, when in the day to take it (morning, midday, evening and/or night; one dose each), how often (every day, every few days, or on chosen weekdays), when it starts and how long for (ongoing, or a set number of days or weeks, showing the last dose and how many days are left). Each dose due that day is a pill you tick off; the tab shows how many are taken. Notes (e.g. "not with dairy") show under the day's doses. Medications never count towards nutrients. Stored as `medications` and `medLog` (taken doses per day), both included in backups.
 - **Water:** the glass fills as you drink. Once you beat your goal, a few drops roll over the rim and down the sides, and a pool forms at the base. The drops replay each time you drink more; the pool just stays.
 - **Same as yesterday?** When you add food to a meal, yesterday's version of that meal is offered at the top. One tap copies it all (Undo available). It also appears on an empty meal's page.
 - **Nutrients:** the vitamins, minerals, fibre and fats you track, each with a daily target and an optional upper limit. It always opens on **Day** (a single day). **Weekly average** (Monday to Sunday, over the days you logged) has a week switcher and a Mon–Sun strip under each bar. Each has *Low / % / Met* flags.
@@ -157,7 +158,7 @@ If the workflow can't fetch the spreadsheet (for example, if gov.uk changes its 
 app/                    ← the static site (this folder is what gets deployed)
   index.html, manifest.webmanifest, sw.js
   css/app.css
-  js/  app.js (router) · today.js · views.js · sheets.js · store.js · db.js · fooddb.js · nutrients.js · ui.js · scanner.js
+  js/  app.js (router) · today.js · medsview.js · medications.js · views.js · sheets.js · store.js · db.js · fooddb.js · nutrients.js · ui.js · scanner.js
   data/starter.json     ← bundled starter foods (cofid.json is generated)
   vendor/zxing.min.js   ← barcode decoder for iOS (Apache-2.0)
   fonts/                ← Geist + Geist Mono (SIL OFL)
@@ -179,7 +180,8 @@ node ../tests/quickparse.test.mjs   # Quick log text parser
 node ../tests/diary.test.mjs        # food diary CSV
 node ../tests/gut.test.mjs          # Gut log maths
 node ../tests/planner.test.mjs      # Planner & Pantry maths
-node ../tests/e2e.mjs            # 50 end-to-end checks on an iPhone-sized viewport
+node ../tests/medications.test.mjs  # medication schedules
+node ../tests/e2e.mjs            # 51 end-to-end checks on an iPhone-sized viewport
 ```
 
 The e2e suite covers:

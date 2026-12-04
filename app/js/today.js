@@ -8,6 +8,7 @@ import { openSheet } from './ui.js';
 import * as health from './health.js';
 import { mealIcons, hydriaSvg, HYDRIA_H, playSpill } from './art.js';
 import { supplementsCard } from './supplements.js';
+import { medsCard } from './medsview.js';
 import { gutTodayCard } from './gutview.js';
 import { planTodayCard } from './plannerview.js';
 
@@ -75,16 +76,17 @@ export function mountToday(view, state) {
     </div>`).join('')}</section>`);
   view.appendChild(macroCard);
 
-  // Water and supplements share one card: swipe (or tap the tabs) between the two pages.
-  const dailyHead = sectionHead('Water & supplements');
+  // Water, supplements and medications share one card: swipe (or tap the tabs) between the pages.
+  const dailyHead = sectionHead('Water, supplements & meds');
   const daily = el(`
-    <section class="card daily" aria-label="Water and supplements">
+    <section class="card daily" aria-label="Water, supplements and medications">
       <div class="seg daily-tabs" role="tablist">
         <button role="tab" type="button" data-page="0">Water</button>
         <button role="tab" type="button" data-page="1">Supplements <span class="daily-badge" data-supp-badge></span></button>
+        <button role="tab" type="button" data-page="2">Medications <span class="daily-badge" data-med-badge></span></button>
       </div>
       <div class="daily-track"></div>
-      <div class="daily-dots" aria-hidden="true"><i></i><i></i></div>
+      <div class="daily-dots" aria-hidden="true"><i></i><i></i><i></i></div>
     </section>`);
   const water = el(`
     <div class="daily-page" aria-label="Water">
@@ -105,7 +107,8 @@ export function mountToday(view, state) {
   let lastWaterMl = null;
   const supps = supplementsCard(() => state.date);
   const track = $(daily, '.daily-track');
-  track.append(water, supps.el);
+  const meds = medsCard(() => state.date);
+  track.append(water, supps.el, meds.el);
   const PAGE_KEY = 'pithos-daily-page';
   const showPage = (i, smooth = true) => track.scrollTo({ left: i * track.clientWidth, behavior: smooth ? 'smooth' : 'auto' });
   const markPage = () => {
@@ -298,6 +301,8 @@ export function mountToday(view, state) {
     // Supplements
     const sum = await supps.refresh(entries);
     $(daily, '[data-supp-badge]').textContent = sum.total ? `${sum.done}/${sum.total}` : '';
+    const med = await meds.refresh();
+    $(daily, '[data-med-badge]').textContent = med.total ? `${med.done}/${med.total}` : '';
 
     // What supplements (or entries outside the four meals) add to the totals
     const outside = entries.filter((e) => !MEALS.some((m) => m.key === e.meal));
