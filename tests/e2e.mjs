@@ -1093,7 +1093,7 @@ await step('water & supplements share a swipe card; supplements: add, tick off (
   await page.goto(BASE + '#/today');
   await settle();
   const daily = page.locator('.daily');
-  assert.equal(await daily.locator('.daily-page').count(), 2, 'one card, two pages');
+  assert.equal(await daily.locator('.daily-page').count(), 3, 'one card, three pages: water, supplements, medications');
   // order on Today: meals, then water & supplements, then Apple Health
   const order = await page.evaluate(() => {
     const kids = [...document.querySelector('#view').children];
@@ -2103,6 +2103,95 @@ await step('Today: calorie ring first, then macros, then meals; ring and numbers
   const off = Number(await p.locator('.cal-ring .arc-bar').evaluate((x) => x.style.strokeDashoffset));
   assert.ok(Math.abs(off - 100 * (1 - eaten / goal)) < 0.5, 'ring filled to eaten / goal');
   assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  await c.close();
+});
+
+await step('medications: own tab on Today; add with times, weekly days and a course length; tick doses; edit; delete with undo; upgrade adds doxycycline', async () => {
+  const c = await browser.newContext({ ...iphone });
+  const p = await c.newPage();
+  p.on('pageerror', (e) => errors.push(e.message));
+  const top = () => p.locator('.sheet.open').last();
+  await p.goto(BASE);
+  await p.waitForSelector('.hero');
+  await p.waitForTimeout(800);
+  const daily = p.locator('.daily');
+  assert.deepEqual(await daily.locator('[data-page]').evaluateAll((b) => b.map((x) => x.textContent.trim().split(' ')[0])), ['Water', 'Supplements', 'Medications']);
+  // A new install starts with no medications
+  assert.deepEqual(await p.evaluate(async () => (await import('./js/store.js')).getMedications()), []);
+  await daily.locator('[data-page="2"]').click();
+  await p.waitForTimeout(500);
+  assert.match(await daily.locator('.meds [data-count]').textContent(), /Add your medications/);
+  // Add: 2 capsules, morning and night, weekly on today's weekday, for 2 weeks
+  await daily.locator('[data-add-med]').evaluate((x) => x.click());
+  await p.waitForTimeout(450);
+  await top().locator('[data-name]').fill('Test med');
+  await top().locator('[data-dose]').fill('2 capsules');
+  await top().locator('[data-time="night"]').click();
+  await top().locator('[data-f="weekly"]').click();
+  const dow = await p.evaluate(() => new Date().getDay());
+  await top().locator(`[data-day="${dow}"]`).click();
+  await top().locator('[data-l="course"]').click();
+  await top().locator('[data-len-n]').fill('2');
+  await top().locator('[data-len-unit]').selectOption('weeks');
+  assert.match(await top().locator('[data-len-note]').textContent(), /^Last dose /);
+  await top().locator('[data-save]').click();
+  await p.waitForTimeout(700);
+  const saved = (await p.evaluate(async () => (await import('./js/store.js')).getMedications()))[0];
+  const today = await p.evaluate(async () => (await import('./js/ui.js')).todayKey());
+  assert.equal(saved.name, 'Test med');
+  assert.deepEqual(saved.times, ['morning', 'night']);
+  assert.deepEqual(saved.freq, { type: 'weekly', days: [dow] });
+  assert.equal(saved.start, today);
+  assert.equal(saved.end, await p.evaluate(async (t) => (await import('./js/medications.js')).addDays(t, 13), today));
+  // Two doses due today, ticked off one at a time
+  const doses = daily.locator('.meds [data-dose]');
+  assert.equal(await doses.count(), 2);
+  assert.match(await doses.first().textContent(), /Test med[\s\S]*2 capsules · Morning/);
+  await doses.first().evaluate((x) => x.click());
+  await p.waitForTimeout(600);
+  assert.equal(await daily.locator('[data-med-badge]').textContent(), '1/2');
+  assert.equal(await daily.locator('.meds [data-dose]').first().getAttribute('aria-checked'), 'true');
+  assert.match(await daily.locator('.meds [data-notes]').textContent(), /Test med: 14 days left/);
+  const log = await p.evaluate(async () => (await import('./js/store.js')).getMedLog());
+  assert.deepEqual(log[today], { [saved.id]: ['morning'] });
+  // Not due tomorrow (weekly)
+  assert.equal(await p.evaluate(async ([m, t]) => { const x = await import('./js/medications.js'); return x.isDueOn(m, x.addDays(t, 1)); }, [saved, today]), false);
+  // Edit: every day, ongoing
+  await daily.locator('[data-med-edit]').evaluate((x) => x.click());
+  await p.waitForTimeout(300);
+  await daily.locator('.meds [data-med]').first().evaluate((x) => x.click());
+  await p.waitForTimeout(450);
+  await top().locator('[data-f="daily"]').click();
+  await top().locator('[data-l="ongoing"]').click();
+  await top().locator('[data-save]').click();
+  await p.waitForTimeout(600);
+  const edited = (await p.evaluate(async () => (await import('./js/store.js')).getMedications()))[0];
+  assert.deepEqual(edited.freq, { type: 'daily' });
+  assert.equal(edited.end, null);
+  // Delete, then undo
+  await daily.locator('.meds [data-med]').first().evaluate((x) => x.click());
+  await p.waitForTimeout(450);
+  await top().locator('[data-del]').click();
+  await p.waitForTimeout(500);
+  assert.equal((await p.evaluate(async () => (await import('./js/store.js')).getMedications())).length, 0);
+  await p.locator('#toast button').click();
+  await p.waitForTimeout(500);
+  assert.equal((await p.evaluate(async () => (await import('./js/store.js')).getMedications())).length, 1, 'undo puts it back');
+  // Medications are in the backup
+  const backup = await p.evaluate(async () => (await import('./js/db.js')).exportAll());
+  assert.ok(backup.data.kv.some(([k]) => k === 'medications') && backup.data.kv.some(([k]) => k === 'medLog'));
+  // An install from before medications existed gets doxycycline, 1 tablet every morning, ongoing
+  await p.evaluate(async () => { const db = await import('./js/db.js'); await db.put('kv', 5, 'dataVersion'); await db.del('kv', 'medications'); });
+  await p.reload();
+  await p.waitForSelector('.hero');
+  await p.waitForTimeout(2500);
+  const up = await p.evaluate(async () => (await import('./js/store.js')).getMedications());
+  assert.equal(up.length, 1);
+  assert.equal(up[0].name, 'Doxycycline');
+  assert.equal(up[0].dose, '1 tablet');
+  assert.deepEqual(up[0].times, ['morning']);
+  assert.deepEqual(up[0].freq, { type: 'daily' });
+  assert.equal(up[0].end, null);
   await c.close();
 });
 

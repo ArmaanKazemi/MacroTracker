@@ -1066,3 +1066,20 @@ select.input option { background: #1c1b17; color: var(--text); }
 .cal-big { margin-right: 0.05em; font-variant-numeric: lining-nums proportional-nums; font-feature-settings: "lnum", "pnum"; } /* fixed-width digits leave a gap beside a "1" */
 .ring-center .eyebrow { margin-right: -0.14em; }
 .datesw .label { text-indent: 0.14em; }
+
+/* Medications (shares the supplements pill styles) */
+div.field { margin: 12px 0; }
+.field-l { display: block; font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+.med-chips { margin-top: 0; }
+.med-chips .chip { min-height: 40px; }
+.med-chips .chip[aria-pressed="true"] { background: var(--lime); color: #1c1c1a; border-color: transparent; }
+.med-form .seg { margin-bottom: 8px; }
+.med-sub { display: flex; align-items: center; gap: 10px; margin-top: 4px; color: var(--muted); }
+.med-sub .input { width: 88px; text-align: center; }
+.med-sub select.input { width: 110px; text-align: left; }
+.med-sub[hidden], .med-chips[hidden] { display: none; }
+.med-notes .note { margin: 8px 2px 0; }
+.meds .supp-grid { grid-template-columns: 1fr; }
+.seg button[aria-selected="true"] .daily-badge { color: #4a463f; }
+.meds.editing .supp-pen { display: block; }
+.meds.editing .supp-pill:not(.supp-add) { border-style: dashed; }

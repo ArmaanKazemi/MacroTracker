@@ -127,7 +127,7 @@ export async function seedIfNeeded() {
   }
 }
 
-const DATA_VERSION = 5;
+const DATA_VERSION = 6;
 
 /**
  * Upgrades stored data. Needs the food database loaded.
@@ -137,6 +137,8 @@ const DATA_VERSION = 5;
  * v4: sugars and saturated fat added; filled into logged entries the same way.
  * v5: foods saved by starring a one-off logged food were stored without nutrition;
  *     restore it from the most recent entry of that food.
+ * v6: medications added. An existing install gets its owner's doxycycline (1 tablet every
+ *     morning, ongoing, from the upgrade day) so it's there to adjust. New installs start empty.
  */
 export async function migrateIfNeeded() {
   const from = (await db.get('kv', 'dataVersion')) || 1;
@@ -160,6 +162,11 @@ export async function migrateIfNeeded() {
       await db.put('foods', f);
       if (!e.foodId) { e.foodId = f.id; await db.put('entries', e); }
     }
+  }
+  if (from < 6 && (await db.get('kv', 'medications')) === undefined) {
+    const d = new Date();
+    const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    await db.put('kv', [{ id: 'm-doxycycline', name: 'Doxycycline', dose: '1 tablet', times: ['morning'], freq: { type: 'daily' }, start: today, end: null, notes: '' }], 'medications');
   }
   for (const e of await db.getAll('entries')) {
     if (!e.foodId) continue;
@@ -229,6 +236,14 @@ export function defaultAmount(food) {
   if (food.servings?.length) return { amount: food.servings[0].amount, servingLabel: food.servings[0].label, qty: 1 };
   return { amount: 100, servingLabel: null, qty: null };
 }
+
+// ---------- medications ----------
+// Kept apart from food: they never count towards nutrients. The taken log is per day:
+// { 'YYYY-MM-DD': { medId: ['morning', ...] } }. Both are in kv, so backups include them.
+export const getMedications = async () => (await db.get('kv', 'medications')) || [];
+export const saveMedications = (list) => db.put('kv', list, 'medications');
+export const getMedLog = async () => (await db.get('kv', 'medLog')) || {};
+export const saveMedLog = (log) => db.put('kv', log, 'medLog');
 
 // ---------- supplements ----------
 // The list lives in kv (so it's in backups). Taking one logs an entry with meal
