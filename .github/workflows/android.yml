@@ -1,0 +1,61 @@
+name: Android app
+
+# Builds Pithos for Android (the web app plus a Health Connect bridge for Samsung Health).
+# On main, the APK is published to the "android" release, so the download link never changes:
+# https://github.com/ArmaanKazemi/MacroTracker/releases/download/android/Pithos.apk
+on:
+  push:
+    paths:
+      - 'android/**'
+      - '.github/workflows/android.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      - name: Build the APK
+        working-directory: android
+        run: |
+          set -o pipefail
+          gradle assembleRelease --no-daemon --stacktrace 2>&1 | tee build.log
+
+      - name: Show build errors
+        if: failure()
+        working-directory: android
+        run: |
+          # One annotation with the important lines, so the failure is readable without the full log
+          msg=$(grep -E "^e: |error:|What went wrong|Could not|> " build.log | grep -v "^> Task" | head -30 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+          echo "::error title=Gradle build failed::${msg}"
+
+      - name: Keep the APK with this run
+        uses: actions/upload-artifact@v4
+        with:
+          name: Pithos-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
+
+      - name: Publish to the "android" release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk Pithos.apk
+          if ! gh release view android >/dev/null 2>&1; then
+            gh release create android --target "$GITHUB_SHA" --title "Pithos for Android" \
+              --notes "Pithos for Android, with Send to Samsung Health (through Health Connect). Download Pithos.apk on the phone, open it and allow installing from this source. New versions install over the old one and keep your data."
+          fi
+          gh release upload android Pithos.apk --clobber
