@@ -65,6 +65,7 @@ A dark, athletic-looking nutrition tracker that runs entirely in your browser. Y
 - **Balanced goals:** in Settings, when protein, carbs and fat don't add up to your calorie goal they turn red. Tap **Balance macros** to fit them to the calorie goal (protein is kept; carbs and fat are rescaled in the same proportion), or set the calorie goal to match the macros instead.
 - **Deleting:** swipe left on any food or saved meal (Foods screen, or the lists in the add-food sheet) to delete it. A long swipe deletes immediately; a short one reveals a **Delete** button. **Undo** appears for a few seconds. Foods you've already logged stay in your history.
 - **Apple Health:** send your daily nutrition and water to Apple Health through an Apple Shortcut. See below.
+- **Samsung Health (Android app):** Pithos for Android (`android/`) is the web app in a small Android app that can write to Health Connect, which Samsung Health reads. Today gets a **Send to Samsung Health** card: each meal becomes one Health Connect nutrition record (calories, macros, sugars, saturates, fibre, sodium and the vitamins and minerals Pithos tracks) and water one hydration record. Records are keyed by day and meal, so sending again updates them, and a meal that is now empty is removed. It only writes, never reads. GitHub Actions builds the APK and publishes it at https://github.com/ArmaanKazemi/MacroTracker/releases/download/android/Pithos.apk . On the phone: download it, open it, allow installing from that source; in Samsung Health turn on Health Connect sync for Nutrition and Water. The signing key is in `android/signing/` so updates install over the old app and keep its data.
 
 Design: dark and cinematic. Every screen sits on a deep, heavily blurred "photo" with film grain, a different mood per screen (olive green on Today, amber and smoky blue on Nutrients, blue-grey on Trends, warm amber on Foods and the planner), built in CSS so it works offline. Content goes straight on it: white text, hairline dividers instead of cards, small uppercase Geist Mono labels, big light Geist numbers, lime tags and a lime pill for the main action. The tab bar and sheets are dark glass. There is one look, so the old light/dark switch is gone. All colours are tokens at the top of `app/css/app.css`, and every piece of text on every screen passes WCAG AA against the photo behind it. Fonts are bundled under the SIL Open Font License (see `app/fonts/`).
 
@@ -181,7 +182,8 @@ node ../tests/diary.test.mjs        # food diary CSV
 node ../tests/gut.test.mjs          # Gut log maths
 node ../tests/planner.test.mjs      # Planner & Pantry maths
 node ../tests/medications.test.mjs  # medication schedules
-node ../tests/e2e.mjs            # 51 end-to-end checks on an iPhone-sized viewport
+node ../tests/samsung.test.mjs      # Samsung Health day payload
+node ../tests/e2e.mjs            # 52 end-to-end checks on an iPhone-sized viewport
 ```
 
 The e2e suite covers:
