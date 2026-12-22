@@ -2202,7 +2202,10 @@ await step('Samsung Health: card only in the Android app; sends each meal and wa
   const c = await browser.newContext({ ...iphone });
   // Pretend to be the Android app: a bridge that records what it's sent and answers OK
   await c.addInitScript(() => {
-    window.__sent = [];
+    // What was sent is kept across reloads, like Health Connect would
+    window.__sent = JSON.parse(sessionStorage.getItem('sent') || '[]');
+    const push = window.__sent.push.bind(window.__sent);
+    window.__sent.push = (x) => { const n = push(x); sessionStorage.setItem('sent', JSON.stringify(window.__sent)); return n; };
     window.__opened = 0;
     window.PithosAndroid = { status: () => 'available', version: () => '1.0.7', openSettings: () => { window.__opened++; },
       send: (j) => { window.__sent.push(JSON.parse(j)); setTimeout(() => window.__pithosHealthDone({ ok: true, message: '' }), 60); },
