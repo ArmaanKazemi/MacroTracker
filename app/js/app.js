@@ -8,14 +8,15 @@ import { mountMeal } from './meal.js';
 import { mountTracked } from './tracked.js';
 import { mountTrends } from './trends.js';
 import { mountGut } from './gutview.js';
+import { mountBody } from './bodyview.js';
 import { mountPlan } from './plannerview.js';
 import { openAddFood } from './sheets.js';
 
-window.APP_VERSION = '2.27.1';
+window.APP_VERSION = '2.28.0';
 
 const view = document.getElementById('view');
 const state = { date: todayKey(), foodsTab: 'mine' };
-const routes = { today: mountToday, nutrients: mountNutrients, foods: mountFoods, settings: mountSettings, meal: mountMeal, tracked: mountTracked, trends: mountTrends, gut: mountGut, plan: mountPlan };
+const routes = { today: mountToday, nutrients: mountNutrients, foods: mountFoods, settings: mountSettings, meal: mountMeal, tracked: mountTracked, trends: mountTrends, gut: mountGut, plan: mountPlan, body: mountBody };
 let current = null;
 let currentName = '';
 let enterTimer = 0;

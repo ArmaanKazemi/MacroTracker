@@ -237,6 +237,23 @@ export function defaultAmount(food) {
   return { amount: 100, servingLabel: null, qty: null };
 }
 
+// ---------- body ----------
+// Weigh-ins in kv 'body': [{ date, weight (kg), fat (% or null), ts }], one per date.
+// The profile (kv 'profile') holds what the targets need: { sex, birthYear, heightCm,
+// activity, goalWeight (kg), pace (kg/week), units: 'kg' | 'st' }. Both are in backups.
+export const getBody = async () => (await db.get('kv', 'body')) || [];
+export async function saveWeighIn(e) {
+  const list = (await getBody()).filter((x) => x.date !== e.date);
+  list.push({ date: e.date, weight: e.weight ?? null, fat: e.fat ?? null, ts: Date.now() });
+  list.sort((a, b) => (a.date < b.date ? -1 : 1));
+  await db.put('kv', list, 'body');
+}
+export async function deleteWeighIn(date) {
+  await db.put('kv', (await getBody()).filter((x) => x.date !== date), 'body');
+}
+export const getProfile = async () => ({ sex: null, birthYear: null, heightCm: null, activity: 'light', goalWeight: null, pace: -0.5, units: 'kg', ...((await db.get('kv', 'profile')) || {}) });
+export const saveProfile = (p) => db.put('kv', p, 'profile');
+
 // ---------- medications ----------
 // Kept apart from food: they never count towards nutrients. The taken log is per day:
 // { 'YYYY-MM-DD': { medId: ['morning', ...] } }. Both are in kv, so backups include them.

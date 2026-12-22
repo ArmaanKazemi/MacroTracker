@@ -137,7 +137,8 @@ export function mountTrends(view) {
     </div>`);
   const coverH = el('<h2 class="tr-h">Nutrient coverage<small>Average per logged day against your daily target. Tap one to chart it.</small></h2>');
   const cover = el('<section class="tr-card" aria-label="Nutrient coverage"><div data-cover></div></section>');
-  view.append(top, main, insightsH, changes, score, best, coverH, cover);
+  const bodyLink = el(`<a class="trk-link body-link" href="#/body"><span><b>Body</b><small>Weight, BMI, body fat, your plan and predictions</small></span>${icons.next}</a>`);
+  view.append(top, main, bodyLink, insightsH, changes, score, best, coverH, cover);
 
   const sel = $(top, '[data-metric]');
   sel.onchange = () => { metricKey = sel.value; remember(); refresh(); };
