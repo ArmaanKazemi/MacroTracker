@@ -1,6 +1,6 @@
 // Service worker: precache the app shell + food database so everything works offline.
 // Bump VERSION whenever you change any app file so phones pick up the update.
-const VERSION = 'pithos-v2.26.0';
+const VERSION = 'pithos-v2.27.0';
 
 const SHELL = [
   './',
@@ -15,6 +15,7 @@ const SHELL = [
   'js/meal.js',
   'js/medications.js',
   'js/medsview.js',
+  'js/samsung.js',
   'js/tracked.js',
   'js/trends.js',
   'js/diary.js',

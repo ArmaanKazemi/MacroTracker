@@ -9,6 +9,7 @@ import * as health from './health.js';
 import { mealIcons, hydriaSvg, HYDRIA_H, playSpill } from './art.js';
 import { supplementsCard } from './supplements.js';
 import { medsCard } from './medsview.js';
+import { healthConnectDay, isAndroidApp, healthConnectStatus, sendDay } from './samsung.js';
 import { gutTodayCard } from './gutview.js';
 import { planTodayCard } from './plannerview.js';
 
@@ -147,7 +148,18 @@ export function mountToday(view, state) {
   // Below the meals: water & supplements, then the Apple Health card.
   // Then the Gut log row, then Apple Health.
   const gut = gutTodayCard(() => state.date);
-  view.append(dailyHead, daily, gut.el, healthCard);
+  // Samsung Health (Pithos for Android only): sends the day's meals and water to Health Connect.
+  const SENT_KEY = 'pithos-samsung-sent';
+  const sentLog = () => { try { return JSON.parse(localStorage.getItem(SENT_KEY) || '{}'); } catch { return {}; } };
+  const samsungCard = el(`
+    <section class="card" aria-label="Samsung Health" data-samsung hidden>
+      <div class="row">
+        <div style="flex:1;min-width:0"><div class="eyebrow">Samsung Health</div><div class="small muted" data-sstatus style="margin-top:4px"></div></div>
+        <button class="chip primary" type="button" data-ssend>Send to Samsung Health</button>
+      </div>
+      <p class="note" data-shelp hidden>The first time, allow Pithos to write nutrition and water in Health Connect. Then in Samsung Health open Settings, Health Connect, and let Samsung Health read Nutrition and Water. Sending a day again updates it rather than adding it twice.</p>
+    </section>`);
+  view.append(dailyHead, daily, gut.el, healthCard, samsungCard);
   // Today's plan (planned meals, and in the evening tomorrow's prep) sits above the meals.
   const planCard = planTodayCard(() => state.date);
   mealsBox.before(planCard.el);
@@ -218,7 +230,39 @@ export function mountToday(view, state) {
     refreshHealth();
   };
 
+  async function refreshSamsung() {
+    samsungCard.hidden = !isAndroidApp();
+    if (samsungCard.hidden) return;
+    const st = healthConnectStatus();
+    const sent = sentLog()[state.date];
+    const [entries, waterList] = await Promise.all([store.entriesFor(state.date), store.waterFor(state.date)]);
+    const lastChange = Math.max(0, ...entries.map((e) => e.ts || 0), ...waterList.map((w) => w.ts || 0));
+    const when = sent ? new Date(sent).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : null;
+    $(samsungCard, '[data-sstatus]').textContent = st === 'unavailable' ? "Health Connect isn't available on this phone."
+      : !entries.length && !waterList.length ? 'Nothing logged to send yet'
+        : !sent ? 'Not sent yet' : lastChange > sent ? `Changed since you sent it at ${when}` : `Up to date · sent at ${when}`;
+    $(samsungCard, '[data-shelp]').hidden = !!Object.keys(sentLog()).length;
+    $(samsungCard, '[data-ssend]').disabled = st === 'unavailable' || (!entries.length && !waterList.length && !sent);
+  }
+  $(samsungCard, '[data-ssend]').onclick = async () => {
+    const btn = $(samsungCard, '[data-ssend]');
+    btn.disabled = true;
+    const [entries, waterList] = await Promise.all([store.entriesFor(state.date), store.waterFor(state.date)]);
+    const day = healthConnectDay(state.date, entries, waterList.reduce((s, w) => s + w.ml, 0));
+    toast('Sending to Samsung Health…');
+    const r = await sendDay(day);
+    if (r.ok) {
+      const log = sentLog();
+      log[state.date] = Date.now();
+      try { localStorage.setItem(SENT_KEY, JSON.stringify(log)); } catch { /* private mode */ }
+      toast('Sent to Samsung Health');
+    } else toast(r.message || 'Could not send to Samsung Health');
+    btn.disabled = false;
+    refreshSamsung();
+  };
+
   async function refreshHealth() {
+    refreshSamsung();
     const settings = await store.getSettings();
     healthCard.hidden = !settings.health?.enabled;
     if (healthCard.hidden) return;

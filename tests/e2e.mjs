@@ -1251,15 +1251,16 @@ await step('tracked nutrients: presets, toggles, per-group select/clear, targets
   assert.equal(await page.locator('[data-k="vitE"]').count(), 0, 'not tracked yesterday');
   assert.equal(await page.locator('.bar-row').count(), 17);
   assert.equal(await counts(), 17, 'past day: judged on what was tracked that day');
-  // 7-day average leaves out days before vitamin E was switched on
+  // Back to today first: on a Monday, yesterday's week is last week (when vitamin E wasn't tracked at all)
+  await page.locator('[data-next]').click();
+  await page.waitForTimeout(400);
+  assert.ok(await page.locator('[data-next]').isDisabled(), 'back on today');
+  // This week's average leaves out days before vitamin E was switched on
   await page.locator('[data-m="week"]').click();
   await page.waitForTimeout(1300);
   assert.equal(await page.locator('[data-k="vitE"] [data-v]').textContent(), '0', "yesterday's 25 mg isn't averaged in");
   await page.locator('[data-m="day"]').click();
   await page.waitForTimeout(400);
-  await page.locator('[data-next]').click();
-  await page.waitForTimeout(400);
-  assert.ok(await page.locator('[data-next]').isDisabled(), 'back on today');
 
   // Switching a nutrient off hides it everywhere; its data stays
   await page.goto(BASE + '#/tracked');
@@ -2192,6 +2193,60 @@ await step('medications: own tab on Today; add with times, weekly days and a cou
   assert.deepEqual(up[0].times, ['morning']);
   assert.deepEqual(up[0].freq, { type: 'daily' });
   assert.equal(up[0].end, null);
+  await c.close();
+});
+
+await step('Samsung Health: card only in the Android app; sends each meal and water to Health Connect; shows up to date, then changed', async () => {
+  // On the web there's no card
+  assert.equal(await page.locator('[data-samsung]').isHidden(), true, 'hidden outside the Android app');
+  const c = await browser.newContext({ ...iphone });
+  // Pretend to be the Android app: a bridge that records what it's sent and answers OK
+  await c.addInitScript(() => {
+    window.__sent = [];
+    window.PithosAndroid = { status: () => 'available', send: (j) => { window.__sent.push(JSON.parse(j)); setTimeout(() => window.__pithosHealthDone({ ok: true, message: '' }), 60); } };
+  });
+  const p = await c.newPage();
+  p.on('pageerror', (e) => errors.push(e.message));
+  await p.goto(BASE);
+  await p.waitForSelector('.hero');
+  await p.waitForTimeout(800);
+  const card = p.locator('[data-samsung]');
+  assert.equal(await card.isVisible(), true);
+  assert.equal(await card.locator('[data-sstatus]').textContent(), 'Nothing logged to send yet');
+  assert.equal(await card.locator('[data-ssend]').isDisabled(), true);
+  assert.equal(await card.locator('[data-shelp]').isVisible(), true, 'set-up help until the first send');
+  await p.evaluate(async () => {
+    const store = await import('./js/store.js');
+    const db = await import('./js/db.js');
+    const { todayKey } = await import('./js/ui.js');
+    const foods = await db.getAll('foods');
+    await store.logFood(foods[0], { date: todayKey(), meal: 'breakfast', amount: 200, time: '08:15' });
+    await store.addWater(todayKey(), 500);
+  });
+  await p.reload();
+  await p.waitForSelector('.hero');
+  await p.waitForTimeout(900);
+  assert.equal(await card.locator('[data-sstatus]').textContent(), 'Not sent yet');
+  await card.locator('[data-ssend]').evaluate((x) => x.click());
+  await p.waitForTimeout(700);
+  const sent = await p.evaluate(() => window.__sent);
+  const today = await p.evaluate(async () => (await import('./js/ui.js')).todayKey());
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].date, today);
+  assert.equal(sent[0].waterMl, 500);
+  const breakfast = sent[0].meals.find((m) => m.key === 'breakfast');
+  assert.equal(breakfast.has, true);
+  assert.equal(breakfast.start, '08:15');
+  assert.ok(breakfast.n.kcal > 0 && breakfast.n.protein > 0);
+  assert.equal(sent[0].meals.find((m) => m.key === 'lunch').has, false, 'empty meals are sent as empty, so old records get removed');
+  assert.match(await card.locator('[data-sstatus]').textContent(), /^Up to date · sent at \d\d:\d\d$/);
+  assert.equal(await card.locator('[data-shelp]').isHidden(), true);
+  // Logging more shows it has changed since
+  await p.evaluate(async () => { const store = await import('./js/store.js'); const { todayKey } = await import('./js/ui.js'); await store.addWater(todayKey(), 250); });
+  await p.reload();
+  await p.waitForSelector('.hero');
+  await p.waitForTimeout(900);
+  assert.match(await card.locator('[data-sstatus]').textContent(), /^Changed since you sent it at /);
   await c.close();
 });
 
