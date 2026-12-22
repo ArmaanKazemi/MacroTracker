@@ -46,3 +46,23 @@ export function sendDay(day) {
     try { window.PithosAndroid.send(JSON.stringify(day)); } catch (e) { clearTimeout(timer); resolve({ ok: false, message: String(e) }); }
   });
 }
+
+/** Whether this version of the Android app can read back and open Health Connect. */
+export const canCheck = () => isAndroidApp() && typeof window.PithosAndroid.check === 'function';
+
+/** What Pithos has stored in Health Connect for a day: { ok, message, meals: [{ name, time, kcal, protein }], waterMl }. */
+export function checkDay(date) {
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => resolve({ ok: false, message: 'No answer from Health Connect. Try again.' }), 5 * 60 * 1000);
+    window.__pithosHealthCheck = (r) => { clearTimeout(timer); resolve(r || { ok: false, message: '' }); };
+    try { window.PithosAndroid.check(date); } catch (e) { clearTimeout(timer); resolve({ ok: false, message: String(e) }); }
+  });
+}
+
+export function openHealthConnect() {
+  try { window.PithosAndroid.openSettings(); } catch { /* older app */ }
+}
+
+export function appVersion() {
+  try { return window.PithosAndroid.version?.() || ''; } catch { return ''; }
+}

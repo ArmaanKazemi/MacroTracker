@@ -9,7 +9,7 @@ import * as health from './health.js';
 import { mealIcons, hydriaSvg, HYDRIA_H, playSpill } from './art.js';
 import { supplementsCard } from './supplements.js';
 import { medsCard } from './medsview.js';
-import { healthConnectDay, isAndroidApp, healthConnectStatus, sendDay } from './samsung.js';
+import { healthConnectDay, isAndroidApp, healthConnectStatus, sendDay, canCheck, checkDay, openHealthConnect, appVersion } from './samsung.js';
 import { gutTodayCard } from './gutview.js';
 import { planTodayCard } from './plannerview.js';
 
@@ -157,6 +157,7 @@ export function mountToday(view, state) {
         <div style="flex:1;min-width:0"><div class="eyebrow">Samsung Health</div><div class="small muted" data-sstatus style="margin-top:4px"></div></div>
         <button class="chip primary" type="button" data-ssend>Send to Samsung Health</button>
       </div>
+      <div class="btns s-tools" data-stools hidden><button class="btn sm" type="button" data-scheck>Check Health Connect</button><button class="btn sm" type="button" data-sopen>Open Health Connect</button></div>
       <p class="note" data-shelp hidden>The first time, allow Pithos to write nutrition and water in Health Connect. Then in Samsung Health open Settings, Health Connect, and let Samsung Health read Nutrition and Water. Sending a day again updates it rather than adding it twice.</p>
     </section>`);
   view.append(dailyHead, daily, gut.el, healthCard, samsungCard);
@@ -242,6 +243,7 @@ export function mountToday(view, state) {
       : !entries.length && !waterList.length ? 'Nothing logged to send yet'
         : !sent ? 'Not sent yet' : lastChange > sent ? `Changed since you sent it at ${when}` : `Up to date · sent at ${when}`;
     $(samsungCard, '[data-shelp]').hidden = !!Object.keys(sentLog()).length;
+    $(samsungCard, '[data-stools]').hidden = !canCheck();
     $(samsungCard, '[data-ssend]').disabled = st === 'unavailable' || (!entries.length && !waterList.length && !sent);
   }
   $(samsungCard, '[data-ssend]').onclick = async () => {
@@ -259,6 +261,37 @@ export function mountToday(view, state) {
     } else toast(r.message || 'Could not send to Samsung Health');
     btn.disabled = false;
     refreshSamsung();
+  };
+
+  $(samsungCard, '[data-sopen]').onclick = () => openHealthConnect();
+  $(samsungCard, '[data-scheck]').onclick = async () => {
+    const r = await checkDay(state.date);
+    const [entries, waterList] = await Promise.all([store.entriesFor(state.date), store.waterFor(state.date)]);
+    const day = healthConnectDay(state.date, entries, waterList.reduce((s, w) => s + w.ml, 0));
+    const want = day.meals.filter((x) => x.has);
+    const n0 = (v) => Math.round(v || 0).toLocaleString('en-GB');
+    const body = el('<div></div>');
+    if (!r.ok) {
+      body.innerHTML = `<p class="note">${esc(r.message || "Couldn't read Health Connect.")}</p>`;
+    } else {
+      const got = r.meals || [];
+      const rows = want.map((w) => {
+        const h = got.find((g) => g.name === w.label);
+        const ok = h && Math.abs((h.kcal || 0) - (w.n.kcal || 0)) < 1;
+        return `<div class="kv"><span>${esc(w.label)}</span><b>${h ? `${n0(h.kcal)} kcal${ok ? '' : ` <span class="c-red">(Pithos has ${n0(w.n.kcal)})</span>`}` : '<span class="c-red">missing</span>'}</b></div>`;
+      });
+      for (const g of got) if (!want.some((w) => w.label === g.name)) rows.push(`<div class="kv"><span>${esc(g.name || 'Food')}</span><b>${n0(g.kcal)} kcal <span class="c-red">(not in Pithos)</span></b></div>`);
+      const waterOk = Math.abs((r.waterMl || 0) - day.waterMl) < 1;
+      rows.push(`<div class="kv"><span>Water</span><b>${n0(r.waterMl)} ml${waterOk ? '' : ` <span class="c-red">(Pithos has ${n0(day.waterMl)} ml)</span>`}</b></div>`);
+      const allOk = want.every((w) => { const h = got.find((g) => g.name === w.label); return h && Math.abs((h.kcal || 0) - (w.n.kcal || 0)) < 1; }) && waterOk;
+      body.innerHTML = `<p class="note" style="margin-top:0">What Pithos has stored in Health Connect for this day:</p>${rows.join('')}
+        <p class="note">${allOk
+          ? 'Everything is in Health Connect. If Samsung Health doesn\'t show it, Samsung Health hasn\'t read it yet: in Samsung Health open Settings, then Health Connect, and allow it to read Nutrition and Water. It can take a while to sync.'
+          : 'Some of it isn\'t in Health Connect yet. Tap Send to Samsung Health again, then check again.'}</p>
+        <p class="note">Pithos for Android ${esc(appVersion() || '')}</p>`;
+    }
+    const sheet = openSheet({ title: 'Health Connect', body, foot: '<div class="btns"><button class="btn go" type="button" data-done>Done</button></div>' });
+    $(sheet.el, '[data-done]').onclick = () => sheet.close();
   };
 
   async function refreshHealth() {

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Pithos</string>
-    <string name="privacy_text">Pithos is a food and nutrition diary.\n\nWhen you tap “Send to Samsung Health” on the Today screen, Pithos writes that day’s meals (calories, protein, carbohydrate, fat, sugars, saturated fat, fibre, sodium and the vitamins and minerals it tracks) and water to Health Connect, so Samsung Health and other apps you allow can show them.\n\nPithos only writes. It never reads any health data, and nothing is sent anywhere else: your food diary stays on this phone.\n\nYou can remove the permission at any time in Health Connect.</string>
+    <string name="privacy_text">Pithos is a food and nutrition diary.\n\nWhen you tap “Send to Samsung Health” on the Today screen, Pithos writes that day’s meals (calories, protein, carbohydrate, fat, sugars, saturated fat, fibre, sodium and the vitamins and minerals it tracks) and water to Health Connect, so Samsung Health and other apps you allow can show them.\n\nPithos only reads health data when you tap “Check Health Connect”, and then only the meals and water Pithos itself wrote, to show you they arrived. Nothing is sent anywhere else: your food diary stays on this phone.\n\nYou can remove the permission at any time in Health Connect.</string>
 </resources>
