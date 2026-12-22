@@ -2202,8 +2202,15 @@ await step('Samsung Health: card only in the Android app; sends each meal and wa
   const c = await browser.newContext({ ...iphone });
   // Pretend to be the Android app: a bridge that records what it's sent and answers OK
   await c.addInitScript(() => {
-    window.__sent = [];
-    window.PithosAndroid = { status: () => 'available', send: (j) => { window.__sent.push(JSON.parse(j)); setTimeout(() => window.__pithosHealthDone({ ok: true, message: '' }), 60); } };
+    // What was sent is kept across reloads, like Health Connect would
+    window.__sent = JSON.parse(sessionStorage.getItem('sent') || '[]');
+    const push = window.__sent.push.bind(window.__sent);
+    window.__sent.push = (x) => { const n = push(x); sessionStorage.setItem('sent', JSON.stringify(window.__sent)); return n; };
+    window.__opened = 0;
+    window.PithosAndroid = { status: () => 'available', version: () => '1.0.7', openSettings: () => { window.__opened++; },
+      send: (j) => { window.__sent.push(JSON.parse(j)); setTimeout(() => window.__pithosHealthDone({ ok: true, message: '' }), 60); },
+      // Health Connect holds what was sent last, except the water (as if that write never arrived)
+      check: () => { const d = window.__sent.at(-1); setTimeout(() => window.__pithosHealthCheck({ ok: true, message: '', meals: (d?.meals || []).filter((m) => m.has).map((m) => ({ name: m.label, time: m.start, kcal: m.n.kcal || 0, protein: m.n.protein || 0 })), waterMl: 0 }), 60); } };
   });
   const p = await c.newPage();
   p.on('pageerror', (e) => errors.push(e.message));
@@ -2247,6 +2254,22 @@ await step('Samsung Health: card only in the Android app; sends each meal and wa
   await p.waitForSelector('.hero');
   await p.waitForTimeout(900);
   assert.match(await card.locator('[data-sstatus]').textContent(), /^Changed since you sent it at /);
+  // Check Health Connect: breakfast is there with the same calories; the water isn't
+  await card.locator('[data-sopen]').evaluate((x) => x.click());
+  assert.equal(await p.evaluate(() => window.__opened), 1, 'opens Health Connect');
+  await card.locator('[data-scheck]').evaluate((x) => x.click());
+  await p.waitForTimeout(700);
+  const sheet = p.locator('.sheet.open').last();
+  assert.match(await sheet.locator('h2').textContent(), /Health Connect/);
+  const txt = await sheet.textContent();
+  assert.match(txt, /Breakfast\s*[\d,]+ kcal/);
+  assert.doesNotMatch(txt, /Breakfast[^W]*Pithos has/, 'breakfast matches');
+  assert.match(txt, /Water\s*0 ml \(Pithos has 750 ml\)/);
+  assert.match(txt, /isn't in Health Connect yet/);
+  assert.match(txt, /Pithos for Android 1\.0\.7/);
+  await sheet.locator('[data-done]').click();
+  await p.waitForTimeout(400);
+  assert.equal(await p.locator('.sheet.open').count(), 0);
   await c.close();
 });
 

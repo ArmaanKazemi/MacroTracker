@@ -1083,3 +1083,5 @@ div.field { margin: 12px 0; }
 .seg button[aria-selected="true"] .daily-badge { color: #4a463f; }
 .meds.editing .supp-pen { display: block; }
 .meds.editing .supp-pill:not(.supp-add) { border-style: dashed; }
+
+.s-tools { margin-top: 12px; flex-wrap: wrap; }

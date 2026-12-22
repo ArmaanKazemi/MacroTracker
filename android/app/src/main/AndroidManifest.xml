@@ -3,9 +3,12 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.CAMERA" />
-    <!-- Write only: Pithos sends meals and water to Health Connect, and never reads health data. -->
+    <!-- Pithos sends meals and water to Health Connect. Read is only asked for by "Check Health
+         Connect", which shows back what Pithos itself stored (no other app's data). -->
     <uses-permission android:name="android.permission.health.WRITE_NUTRITION" />
     <uses-permission android:name="android.permission.health.WRITE_HYDRATION" />
+    <uses-permission android:name="android.permission.health.READ_NUTRITION" />
+    <uses-permission android:name="android.permission.health.READ_HYDRATION" />
 
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 

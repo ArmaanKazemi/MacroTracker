@@ -10,12 +10,16 @@ import androidx.health.connect.client.records.HydrationRecord
 import androidx.health.connect.client.records.MealType
 import androidx.health.connect.client.records.NutritionRecord
 import androidx.health.connect.client.records.Record
+import androidx.health.connect.client.records.metadata.DataOrigin
 import androidx.health.connect.client.records.metadata.Metadata
+import androidx.health.connect.client.request.ReadRecordsRequest
+import androidx.health.connect.client.time.TimeRangeFilter
 import androidx.health.connect.client.units.Energy
 import androidx.health.connect.client.units.Mass
 import androidx.health.connect.client.units.Volume
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
+import org.json.JSONArray
 import org.json.JSONObject
 import java.time.Instant
 import java.time.LocalDate
@@ -28,6 +32,10 @@ import java.time.ZoneId
  *   PithosAndroid.status()     -> "available" | "update" | "unavailable"
  *   PithosAndroid.send(json)   -> writes one day to Health Connect; the result comes back
  *                                 through window.__pithosHealthDone({ ok, message })
+ *   PithosAndroid.check(date)  -> reads back what Pithos stored for that day; the result comes back
+ *                                 through window.__pithosHealthCheck({ ok, message, meals, waterMl })
+ *   PithosAndroid.openSettings() -> opens Health Connect (permissions and stored data)
+ *   PithosAndroid.version()    -> the app's version name
  *
  * The day is { date, meals: [{ key, label, has, start, end, n: { kcal, protein, ... } }], waterMl }.
  * Each meal is one NutritionRecord with a fixed client id ("pithos-<date>-<meal>"), so sending
@@ -36,6 +44,12 @@ import java.time.ZoneId
 class HealthBridge(private val activity: MainActivity, private val web: WebView) {
     @Volatile var pageHost: String? = null
     private var pending: String? = null
+    private var pendingCheck: String? = null
+
+    private val readPermissions = setOf(
+        HealthPermission.getReadPermission(NutritionRecord::class),
+        HealthPermission.getReadPermission(HydrationRecord::class),
+    )
 
     private val permissions = setOf(
         HealthPermission.getWritePermission(NutritionRecord::class),
@@ -51,8 +65,70 @@ class HealthBridge(private val activity: MainActivity, private val web: WebView)
 
     @JavascriptInterface
     fun send(json: String) {
-        if (pageHost != MainActivity.HOST) return // only the Pithos page may write
-        activity.runOnUiThread { activity.lifecycleScope.launch { start(json) } }
+        activity.runOnUiThread {
+            // Only the Pithos page may write
+            if (Uri.parse(web.url ?: "").host != MainActivity.HOST) return@runOnUiThread reply(false, "Not the Pithos page.")
+            activity.lifecycleScope.launch { start(json) }
+        }
+    }
+
+    @JavascriptInterface
+    fun version(): String = runCatching { activity.packageManager.getPackageInfo(activity.packageName, 0).versionName ?: "" }.getOrDefault("")
+
+    @JavascriptInterface
+    fun openSettings() {
+        activity.runOnUiThread {
+            val ok = runCatching { activity.startActivity(Intent(HealthConnectClient.ACTION_HEALTH_CONNECT_SETTINGS)) }.isSuccess
+            if (!ok) runCatching { activity.startActivity(Intent("android.health.connect.action.HEALTH_HOME_SETTINGS")) }
+        }
+    }
+
+    @JavascriptInterface
+    fun check(date: String) {
+        activity.runOnUiThread {
+            if (Uri.parse(web.url ?: "").host != MainActivity.HOST) return@runOnUiThread
+            activity.lifecycleScope.launch { startCheck(date) }
+        }
+    }
+
+    private suspend fun startCheck(date: String) {
+        if (status() != "available") return checkReply(JSONObject().put("ok", false).put("message", "Health Connect isn't available or needs updating."))
+        val client = HealthConnectClient.getOrCreate(activity)
+        val granted = client.permissionController.getGrantedPermissions()
+        if (!granted.containsAll(readPermissions)) {
+            pendingCheck = date
+            activity.healthPermissions.launch(readPermissions)
+            return
+        }
+        read(client, date)
+    }
+
+    /** What Pithos has stored in Health Connect for a day: each meal record, and the water. */
+    private suspend fun read(client: HealthConnectClient, dateText: String) {
+        try {
+            val date = LocalDate.parse(dateText)
+            val zone = ZoneId.systemDefault()
+            val range = TimeRangeFilter.between(date.atStartOfDay(zone).toInstant(), date.plusDays(1).atStartOfDay(zone).toInstant())
+            val mine = setOf(DataOrigin(activity.packageName))
+            val food = client.readRecords(ReadRecordsRequest(NutritionRecord::class, timeRangeFilter = range, dataOriginFilter = mine)).records
+            val water = client.readRecords(ReadRecordsRequest(HydrationRecord::class, timeRangeFilter = range, dataOriginFilter = mine)).records
+            val meals = JSONArray()
+            for (r in food.sortedBy { it.startTime }) {
+                meals.put(JSONObject()
+                    .put("name", r.name ?: "")
+                    .put("time", r.startTime.atZone(zone).toLocalTime().toString().take(5))
+                    .put("kcal", r.energy?.inKilocalories ?: 0.0)
+                    .put("protein", r.protein?.inGrams ?: 0.0))
+            }
+            checkReply(JSONObject().put("ok", true).put("message", "").put("meals", meals)
+                .put("waterMl", water.sumOf { it.volume.inMilliliters }))
+        } catch (e: Exception) {
+            checkReply(JSONObject().put("ok", false).put("message", e.message ?: e.toString()))
+        }
+    }
+
+    private fun checkReply(result: JSONObject) {
+        activity.runOnUiThread { web.evaluateJavascript("window.__pithosHealthCheck && window.__pithosHealthCheck($result)", null) }
     }
 
     private suspend fun start(json: String) {
@@ -77,6 +153,12 @@ class HealthBridge(private val activity: MainActivity, private val web: WebView)
     }
 
     fun onPermissionResult(granted: Set<String>) {
+        pendingCheck?.let { date ->
+            pendingCheck = null
+            if (!granted.containsAll(readPermissions)) return checkReply(JSONObject().put("ok", false).put("message", "To check, Pithos needs permission to read the nutrition and water it wrote."))
+            activity.lifecycleScope.launch { read(HealthConnectClient.getOrCreate(activity), date) }
+            return
+        }
         val json = pending ?: return
         pending = null
         if (!granted.containsAll(permissions)) return reply(false, "Pithos needs permission to write nutrition and water to Health Connect.")
