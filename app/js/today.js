@@ -9,6 +9,7 @@ import * as health from './health.js';
 import { mealIcons, hydriaSvg, HYDRIA_H, playSpill } from './art.js';
 import { supplementsCard } from './supplements.js';
 import { medsCard } from './medsview.js';
+import { bodyTodayCard } from './bodyview.js';
 import { healthConnectDay, isAndroidApp, healthConnectStatus, sendDay, canCheck, checkDay, openHealthConnect, appVersion } from './samsung.js';
 import { gutTodayCard } from './gutview.js';
 import { planTodayCard } from './plannerview.js';
@@ -148,6 +149,7 @@ export function mountToday(view, state) {
   // Below the meals: water & supplements, then the Apple Health card.
   // Then the Gut log row, then Apple Health.
   const gut = gutTodayCard(() => state.date);
+  const bodyRow = bodyTodayCard();
   // Samsung Health (Pithos for Android only): sends the day's meals and water to Health Connect.
   const SENT_KEY = 'pithos-samsung-sent';
   const sentLog = () => { try { return JSON.parse(localStorage.getItem(SENT_KEY) || '{}'); } catch { return {}; } };
@@ -160,7 +162,7 @@ export function mountToday(view, state) {
       <div class="btns s-tools" data-stools hidden><button class="btn sm" type="button" data-scheck>Check Health Connect</button><button class="btn sm" type="button" data-sopen>Open Health Connect</button></div>
       <p class="note" data-shelp hidden>The first time, allow Pithos to write nutrition and water in Health Connect. Then in Samsung Health open Settings, Health Connect, and let Samsung Health read Nutrition and Water. Sending a day again updates it rather than adding it twice.</p>
     </section>`);
-  view.append(dailyHead, daily, gut.el, healthCard, samsungCard);
+  view.append(dailyHead, daily, bodyRow.el, gut.el, healthCard, samsungCard);
   // Today's plan (planned meals, and in the evening tomorrow's prep) sits above the meals.
   const planCard = planTodayCard(() => state.date);
   mealsBox.before(planCard.el);
@@ -319,6 +321,7 @@ export function mountToday(view, state) {
   async function refresh() {
     refreshHealth();
     gut.refresh();
+    bodyRow.refresh();
     planCard.refresh();
     $(hero, '[data-datebar]').replaceChildren(dateSwitcher(state.date, (d) => { state.date = d; refresh(); }, { future: true, tapToday: true }), el(`<a class="iconbtn gear" href="#/settings" aria-label="Settings" data-settings>${icons.settings}</a>`));
     const [settings, entries, waterList] = await Promise.all([store.settingsFor(state.date), store.entriesFor(state.date), store.waterFor(state.date)]); // that day's goals

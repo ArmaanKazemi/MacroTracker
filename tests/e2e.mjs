@@ -2273,6 +2273,119 @@ await step('Samsung Health: card only in the Android app; sends each meal and wa
   await c.close();
 });
 
+await step('body: log weight and body fat from Today, BMI, chart with trend, goal and prediction, plan suggests targets and applies them, stone and pounds', async () => {
+  const c = await browser.newContext({ ...iphone });
+  const p = await c.newPage();
+  p.on('pageerror', (e) => errors.push(e.message));
+  const top = () => p.locator('.sheet.open').last();
+  await p.goto(BASE);
+  await p.waitForSelector('.hero');
+  await p.waitForTimeout(800);
+  const row = p.locator('.body-today');
+  assert.match(await row.textContent(), /Track weight, BMI and body fat/);
+  // Log from Today
+  await row.locator('[data-b-add]').evaluate((x) => x.click());
+  await p.waitForTimeout(450);
+  assert.equal(await top().locator('h2').textContent(), 'Log weight');
+  await top().locator('[data-kg]').fill('80.4');
+  await top().locator('[data-fat]').fill('24.5');
+  assert.match(await top().locator('[data-bmi]').textContent(), /Add your height/);
+  await top().locator('[data-save]').click();
+  await p.waitForTimeout(600);
+  const today = await p.evaluate(async () => (await import('./js/ui.js')).todayKey());
+  assert.deepEqual((await p.evaluate(async () => (await import('./js/store.js')).getBody())).map((e) => [e.date, e.weight, e.fat]), [[today, 80.4, 24.5]]);
+  assert.match(await row.textContent(), /80\.4 kg · weighed today/);
+  // Earlier weigh-ins: 0.1 kg a day down over four weeks
+  await p.evaluate(async () => {
+    const store = await import('./js/store.js');
+    const { todayKey, addDays } = await import('./js/ui.js');
+    for (let i = 28; i >= 1; i -= 2) await store.saveWeighIn({ date: addDays(todayKey(), -i), weight: Math.round((80.4 + i * 0.1) * 10) / 10, fat: null });
+  });
+  await p.goto(BASE + '#/body');
+  await p.waitForTimeout(1200);
+  assert.match(await p.locator('.body-stats').textContent(), /BMI—add your height/);
+  assert.match(await p.locator('[data-pred]').textContent(), /Your trend: −0\.[67] kg a week/);
+  assert.match(await p.locator('[data-pred]').textContent(), /Set a goal weight/);
+  // The plan: male, 40, 180 cm, active, goal 75 kg, lose 0.5 kg a week
+  const plan = p.locator('.body-plan');
+  await plan.locator('[data-sx="male"]').click();
+  await p.waitForTimeout(300);
+  await plan.locator('[data-age]').fill('40'); await plan.locator('[data-age]').dispatchEvent('change');
+  await p.waitForTimeout(300);
+  await plan.locator('[data-cm]').fill('180'); await plan.locator('[data-cm]').dispatchEvent('change');
+  await p.waitForTimeout(300);
+  await plan.locator('[data-act]').selectOption('moderate');
+  await p.waitForTimeout(300);
+  await plan.locator('[data-gkg]').fill('75'); await plan.locator('[data-gkg]').dispatchEvent('change');
+  await p.waitForTimeout(300);
+  await plan.locator('[data-pace]').selectOption('-0.5');
+  await p.waitForTimeout(600);
+  const prof = await p.evaluate(async () => (await import('./js/store.js')).getProfile());
+  assert.equal(prof.sex, 'male');
+  assert.equal(prof.heightCm, 180);
+  assert.equal(new Date().getFullYear() - prof.birthYear, 40);
+  assert.equal(prof.goalWeight, 75);
+  assert.equal(prof.pace, -0.5);
+  // BMI from the trend weight and height; healthy-range note; predictions with dates
+  const trendKg = await p.evaluate(async () => { const b = await import('./js/body.js'); const s = await import('./js/store.js'); return b.weightTrend(await s.getBody()).at(-1).trend; });
+  assert.equal(await p.locator('[data-s-bmi]').textContent(), String(Math.round((trendKg / 1.8 ** 2) * 10) / 10));
+  const pred = await p.locator('[data-pred]').textContent();
+  assert.match(pred, /You'd reach 75\.0 kg around \w{3}, \d+ \w{3} \d{4}/);
+  assert.match(pred, /At your plan \(lose 0\.5 kg a week, [\d,]+ kcal a day\)/);
+  // Chart: weigh-ins, a trend line, the goal and the prediction
+  assert.ok(await p.locator('.body-svg .d').count() >= 10);
+  assert.equal(await p.locator('.body-svg .tl').count(), 1);
+  assert.equal(await p.locator('.body-svg .goal').count(), 1);
+  assert.equal(await p.locator('.body-svg .proj').count(), 1);
+  await p.locator('[data-mk="bmi"]').click();
+  await p.waitForTimeout(300);
+  assert.equal(await p.locator('.body-svg .band').count(), 1, 'healthy BMI band');
+  await p.locator('[data-mk="fat"]').click();
+  await p.waitForTimeout(300);
+  assert.equal(await p.locator('.body-svg .d').count(), 1, 'one body fat reading');
+  // Suggested target matches the maths, and applies to the goals from today
+  const want = await p.evaluate(async (kg) => (await import('./js/body.js')).suggestTargets({ sex: 'male', age: 40, heightCm: 180, activity: 'moderate', pace: -0.5 }, kg), trendKg);
+  assert.equal(Number((await plan.locator('[data-sug-kcal]').textContent()).replace(/\D/g, '')), want.kcal);
+  await plan.locator('[data-apply]').click();
+  await p.waitForTimeout(600);
+  const s = await p.evaluate(async () => (await import('./js/store.js')).getSettings());
+  assert.deepEqual([s.kcal, s.protein, s.carbs, s.fat], [want.kcal, want.protein, want.carbs, want.fat]);
+  assert.equal(await plan.locator('[data-apply]').textContent(), 'Your goals match this');
+  // Stone and pounds
+  await plan.locator('[data-u="st"]').click();
+  await p.waitForTimeout(600);
+  assert.match(await p.locator('[data-s-w]').textContent(), /^\d+ st [\d.]+ lb$/);
+  assert.ok(await plan.locator('[data-ft]').isVisible());
+  assert.equal(await plan.locator('[data-ft]').inputValue(), '5');
+  assert.equal(await plan.locator('[data-in]').inputValue(), '11');
+  await p.locator('[data-add]').click();
+  await p.waitForTimeout(450);
+  assert.ok(await top().locator('[data-st]').isVisible(), 'weigh-in in stone and pounds');
+  await top().locator('[data-st]').fill('12');
+  await top().locator('[data-lb]').fill('7');
+  await top().locator('[data-save]').click();
+  await p.waitForTimeout(600);
+  const kg = (await p.evaluate(async () => (await import('./js/store.js')).getBody())).at(-1).weight;
+  assert.ok(Math.abs(kg - 79.38) < 0.02, `12 st 7 lb = ${kg} kg`);
+  // Edit and delete from the list (with undo)
+  await p.locator('.result').first().click();
+  await p.waitForTimeout(450);
+  assert.equal(await top().locator('h2').textContent(), 'Edit weigh-in');
+  const n = (await p.evaluate(async () => (await import('./js/store.js')).getBody())).length;
+  await top().locator('[data-del]').click();
+  await p.waitForTimeout(500);
+  assert.equal((await p.evaluate(async () => (await import('./js/store.js')).getBody())).length, n - 1);
+  await p.locator('#toast button').click();
+  await p.waitForTimeout(500);
+  assert.equal((await p.evaluate(async () => (await import('./js/store.js')).getBody())).length, n, 'undo puts it back');
+  assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  // Trends links to Body
+  await p.goto(BASE + '#/trends');
+  await p.waitForTimeout(800);
+  assert.equal(await p.locator('a.body-link[href="#/body"]').count(), 1);
+  await c.close();
+});
+
 await step('no JavaScript errors', async () => {
   assert.deepEqual(errors, []);
 });
