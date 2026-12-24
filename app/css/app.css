@@ -1123,3 +1123,4 @@ body[data-route="body"] { --backdrop:
 .body-today .row { gap: 12px; }
 .body-ic { color: var(--text); }
 .body-ic svg { width: 30px; height: 30px; }
+.body-empty { min-height: 170px; display: grid; place-items: center; text-align: center; margin: 0; padding: 0 12px; color: var(--muted); font-size: 14px; }

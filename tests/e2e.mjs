@@ -2281,6 +2281,14 @@ await step('body: log weight and body fat from Today, BMI, chart with trend, goa
   await p.goto(BASE);
   await p.waitForSelector('.hero');
   await p.waitForTimeout(800);
+  // Empty chart: the message has its own space and doesn't overlap the range buttons
+  await p.goto(BASE + '#/body');
+  await p.waitForTimeout(900);
+  const gap = await p.evaluate(() => document.querySelector('[data-range]').getBoundingClientRect().top - document.querySelector('.body-empty').getBoundingClientRect().bottom);
+  assert.ok(gap >= 0, 'empty message clear of the range buttons');
+  await p.goto(BASE + '#/today');
+  await p.waitForSelector('.hero');
+  await p.waitForTimeout(600);
   const row = p.locator('.body-today');
   assert.match(await row.textContent(), /Track weight, BMI and body fat/);
   // Log from Today
