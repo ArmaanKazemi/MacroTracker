@@ -12,7 +12,7 @@ import { mountBody } from './bodyview.js';
 import { mountPlan } from './plannerview.js';
 import { openAddFood } from './sheets.js';
 
-window.APP_VERSION = '2.28.0';
+window.APP_VERSION = '2.28.1';
 
 const view = document.getElementById('view');
 const state = { date: todayKey(), foodsTab: 'mine' };

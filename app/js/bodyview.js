@@ -311,7 +311,7 @@ function drawBody(box, { list, weights, metric, start, end, today, units, height
   const pr = (proj || []).map((p) => [p.date, toUnit(p.weight)]);
   const vals = [...pts, ...line, ...pr].map((p) => p[1]).concat(goalV ?? [], band ?? []);
   if (!line.length && !pts.length) {
-    box.innerHTML = `<p class="tr-empty">${metric === 'bmi' && !heightCm ? 'Add your height in “Your plan” to see your BMI.' : metric === 'fat' ? 'No body fat logged yet. Add it when you log your weight.' : 'No weigh-ins in this period yet.'}</p>`;
+    box.innerHTML = `<p class="body-empty">${metric === 'bmi' && !heightCm ? 'Add your height in “Your plan” to see your BMI.' : metric === 'fat' ? 'No body fat logged yet. Add it when you log your weight.' : 'No weigh-ins in this period yet.'}</p>`;
     return;
   }
   let lo = Math.min(...vals), hi = Math.max(...vals);
